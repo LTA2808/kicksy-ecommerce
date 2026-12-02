@@ -34,7 +34,7 @@ export async function PATCH(
 
   const product = parseAdminProductInput(body.value);
   if (!product) {
-    return adminJson({ error: "Check the demo product fields and image URLs." }, 400);
+    return adminJson({ error: "Check the product fields and image URLs." }, 400);
   }
 
   const { data: productId, error } = await guarded.access.supabase.rpc(
@@ -60,12 +60,12 @@ export async function PATCH(
       return adminJson({ error: "That slug or SKU is already in use." }, 409);
     }
     if (error.code === "P0002") {
-      return adminJson({ error: "The demo product was not found." }, 404);
+      return adminJson({ error: "The product was not found." }, 404);
     }
     if (error.code === "22023") {
-      return adminJson({ error: "Check the demo product fields." }, 400);
+      return adminJson({ error: "Check the product fields." }, 400);
     }
-    return adminJson({ error: "The demo product could not be updated." }, 502);
+    return adminJson({ error: "The product could not be updated." }, 502);
   }
 
   return adminJson({ id: productId });

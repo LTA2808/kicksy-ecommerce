@@ -5,9 +5,9 @@ import SiteHeader from "../components/site-header";
 import { getCatalogProducts } from "../lib/supabase/catalog";
 
 export const metadata: Metadata = {
-  title: "Demo checkout — KICKSY.",
+  title: "Checkout — KICKSY.",
   description:
-    "A non-payment educational checkout simulation. No real orders or payments are processed.",
+    "Order checkout simulation at KICKSY. No payment or physical shipping occurs.",
 };
 
 export default async function CheckoutPage() {

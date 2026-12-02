@@ -5,6 +5,8 @@ import type { DemoProduct } from "../types/product";
 import type { CatalogSource } from "../types/catalog";
 import { formatPriceVnd } from "../lib/format-price";
 import { useDemoCart } from "./cart-provider";
+import CheckoutStepper from "./checkout-stepper";
+import DemoSneakerImage from "./demo-sneaker-image";
 
 export default function CartPageContent({
   products,
@@ -33,20 +35,21 @@ export default function CartPageContent({
   );
 
   return (
-    <main className="commerce-page section-shell">
+    <main className="commerce-page section-shell" id="main-content" tabIndex={-1}>
+      <CheckoutStepper currentStep="cart" />
       <section className="commerce-heading" aria-labelledby="cart-title">
-        <p className="eyebrow">YOUR KICKSY EDIT</p>
-        <h1 id="cart-title">Demo cart.</h1>
+        <p className="eyebrow">YOUR BAG</p>
+        <h1 id="cart-title">Cart.</h1>
         <p>
-          A client-side shopping-cart simulation for this student project.
-          Nothing here represents real stock or a purchase.
+          Review your selected single-pair sneakers before continuing to
+          checkout.
         </p>
       </section>
 
       {storageWarning ? (
         <p className="commerce-notice" role="status">
-          Browser storage is unavailable. This demo cart may be lost when you
-          refresh the page.
+          Browser storage is unavailable. Your cart selection may not persist
+          after refreshing.
         </p>
       ) : null}
       {recoveryNotice ? (
@@ -62,42 +65,42 @@ export default function CartPageContent({
 
       {!isHydrated ? (
         <p className="commerce-loading" role="status">
-          Restoring your demo cart…
+          Restoring your cart…
         </p>
       ) : catalogSource === "unavailable" ? (
         <section className="commerce-empty" role="alert">
           <p className="eyebrow">CATALOG UNAVAILABLE</p>
           <h2>Your saved pairs can’t be verified.</h2>
-          <p>Try again when the demo catalog is available.</p>
+          <p>Please try again once the catalog is available.</p>
           <Link className="button button-lime" href="/shop">
-            Return to the demo shop <span aria-hidden="true">↗</span>
+            Continue shopping <span aria-hidden="true">↗</span>
           </Link>
         </section>
       ) : cartProducts.length === 0 && productIds.length === 0 ? (
         <section className="commerce-empty" aria-labelledby="cart-empty-title">
-          <p className="eyebrow">NO DEMO PAIRS YET</p>
-          <h2 id="cart-empty-title">Your cart is taking a breather.</h2>
-          <p>Explore the sample listings and add an available demo pair.</p>
+          <p className="eyebrow">EMPTY BAG</p>
+          <h2 id="cart-empty-title">Your cart is empty.</h2>
+          <p>Explore the collection to add a pre-owned pair.</p>
           <Link className="button button-lime" href="/shop">
-            Browse demo pairs <span aria-hidden="true">↗</span>
+            Shop sneakers <span aria-hidden="true">↗</span>
           </Link>
         </section>
       ) : (
         <div className="cart-layout">
-          <section aria-label="Items in your demo cart">
+          <section aria-label="Items in your cart">
             <ul className="cart-items">
               {productIds.map((id) => {
                 const product = productsById.get(id);
                 if (!product) {
                   return (
                     <li className="cart-item cart-item-missing" key={id}>
-                      <p>This saved demo listing is no longer available.</p>
+                      <p>This saved sneaker listing is no longer available.</p>
                       <button
                         className="cart-remove-button"
                         onClick={() => removeFromCart(id)}
                         type="button"
                       >
-                        Remove saved entry
+                        Remove saved item
                       </button>
                     </li>
                   );
@@ -109,14 +112,15 @@ export default function CartPageContent({
                   <li className="cart-item" key={product.id}>
                     <div
                       className={`cart-item-image product-image-${product.tone}`}
-                      role="img"
-                      aria-label={image.alt}
-                      style={{ backgroundImage: `url("${image.src}")` }}
                     >
-                      <span className="demo-label">DEMO IMAGE</span>
+                      <DemoSneakerImage
+                        alt={image.alt}
+                        fallbackLabel={product.name}
+                        src={image.src}
+                      />
                     </div>
                     <div className="cart-item-info">
-                      <p className="eyebrow">DEMO LISTING · NOT FOR SALE</p>
+                      <p className="eyebrow">PRE-OWNED · SINGLE PAIR</p>
                       <h2>
                         <Link href={`/products/${product.slug}`}>
                           {product.name}
@@ -129,16 +133,16 @@ export default function CartPageContent({
                       <p className="cart-quantity">Quantity: 1 unique pair</p>
                       {unavailable ? (
                         <p className="commerce-notice" role="status">
-                          This demo pair is no longer available. Remove it
-                          before checkout.
+                          This sneaker is no longer available. Remove it before
+                          checkout.
                         </p>
                       ) : null}
                     </div>
                     <div className="cart-item-price">
-                      <span>DEMO PRICE · SUBTOTAL</span>
+                      <span>SUBTOTAL</span>
                       <strong>{formatPriceVnd(product.priceVnd)}</strong>
                       <button
-                        aria-label={`Remove ${product.name} from the demo cart`}
+                        aria-label={`Remove ${product.name} from cart`}
                         className="cart-remove-button"
                         onClick={() => removeFromCart(product.id)}
                         type="button"
@@ -153,22 +157,22 @@ export default function CartPageContent({
           </section>
 
           <aside className="cart-summary" aria-labelledby="cart-summary-title">
-            <p className="eyebrow">DEMO ONLY</p>
-            <h2 id="cart-summary-title">Cart summary</h2>
+            <p className="eyebrow">SUMMARY</p>
+            <h2 id="cart-summary-title">Order summary</h2>
             <div className="cart-summary-row">
-              <span>Unique demo pairs</span>
+              <span>Items</span>
               <strong>{cartProducts.length}</strong>
             </div>
             <div className="cart-summary-row cart-summary-total">
-              <span>Demo subtotal</span>
+              <span>Subtotal</span>
               <strong>{formatPriceVnd(demoSubtotal)}</strong>
             </div>
-            <p>No payment is collected. No real order will be placed.</p>
+            <p>Simulated checkout only — no real payment is processed.</p>
             <Link className="button button-lime" href="/checkout">
-              Continue to demo checkout <span aria-hidden="true">↗</span>
+              Proceed to checkout <span aria-hidden="true">↗</span>
             </Link>
             <Link className="cart-continue-link" href="/shop">
-              Continue browsing
+              Continue shopping
             </Link>
           </aside>
         </div>

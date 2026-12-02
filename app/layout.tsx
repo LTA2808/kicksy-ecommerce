@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "KICKSY. — Pre-loved kicks. Fresh style.",
   description:
-    "A university educational demo exploring secondhand sneakers, circular style, and a fresh take on pre-loved kicks.",
+    "Curated secondhand sneakers with transparent EU sizing, condition grading, and circular streetwear rotation.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -26,6 +26,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" id="top">
+        <a className="skip-link" href="#main-content">
+          Skip to main content
+        </a>
         <CartProvider>{children}</CartProvider>
       </body>
     </html>

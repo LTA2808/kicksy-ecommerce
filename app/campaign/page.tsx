@@ -1,29 +1,25 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import CampaignSpotlight, {
+  CampaignSpotlightFallback,
+} from "../components/campaign-spotlight";
 import EditorialPage, { EditorialHero } from "../components/editorial-page";
-import { demoProducts } from "../data/demo-products";
-import { formatPriceVnd } from "../lib/format-price";
 
 export const metadata: Metadata = {
-  title: "Campaign Concept — KICKSY",
+  title: "Second life. First look. — KICKSY Campaign Concept",
   description:
-    "An unpublished student-project campaign concept featuring one fictional KICKSY demo sneaker, with proposed targets and measurement notes.",
+    "Unpublished lookbook and campaign plan highlighting KICKSY's pre-loved sneaker curation and proposed launch targets.",
 };
-
-const featuredProduct = demoProducts.find(
-  (product) => product.slug === "court-shift-low",
-);
 
 const keywords = [
   "pre-owned sneakers",
   "secondhand sneakers Vietnam",
-  "student style",
+  "circular streetwear",
   "sneaker condition guide",
-  "circular fashion concept",
-  "KICKSY student project",
+  "circular fashion",
+  "KICKSY edit",
   "sneaker re-commerce",
-  "demo sneaker marketplace",
+  "pre-loved footwear",
 ];
 
 const proposedTargets = [
@@ -48,75 +44,36 @@ const proposedTargets = [
 ];
 
 export default function CampaignPage() {
-  if (!featuredProduct) {
-    notFound();
-  }
-
   return (
     <EditorialPage className="campaign-page">
       <div className="editorial-container">
         <EditorialHero
-          eyebrow="CAMPAIGN CONCEPT · NOT PUBLISHED"
+          eyebrow="LOOKBOOK · UNPUBLISHED CAMPAIGN CONCEPT"
           title="Second life. First look."
-          description="A draft campaign idea for introducing KICKSY’s secondhand-first concept to students and young adults in Vietnam. This page is coursework, not evidence of a live campaign."
+          description="A proposed launch campaign introducing KICKSY’s circular sneaker curation. This page documents our concept plan and target benchmarks — the campaign is not live."
         />
 
-        <section className="campaign-feature" aria-labelledby="campaign-product-title">
-          <div
-            className="campaign-product-placeholder"
-            role="img"
-            aria-label="Non-photographic development placeholder for a fictional demo sneaker; not an image of a real product"
-          >
-            <span aria-hidden="true">KICKSY · DEMO 01</span>
-            <strong aria-hidden="true">IMAGE<br />PLACEHOLDER</strong>
-            <small aria-hidden="true">NO REAL PRODUCT PHOTO</small>
-          </div>
-          <div className="campaign-product-copy">
-            <p className="eyebrow">FEATURED FICTIONAL PRODUCT</p>
-            <h2 id="campaign-product-title">{featuredProduct.name}</h2>
-            <p>{featuredProduct.description}</p>
-            <dl className="campaign-product-facts">
-              <div>
-                <dt>Brand label</dt>
-                <dd>{featuredProduct.brand} · fictional</dd>
-              </div>
-              <div>
-                <dt>Condition</dt>
-                <dd>{featuredProduct.condition} · demo only</dd>
-              </div>
-              <div>
-                <dt>Size</dt>
-                <dd>EU {featuredProduct.euSize} · sample</dd>
-              </div>
-              <div>
-                <dt>Price</dt>
-                <dd>{formatPriceVnd(featuredProduct.priceVnd)} · DEMO</dd>
-              </div>
-            </dl>
-            <Link className="button button-lime" href="/shop">
-              Explore demo listings <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-        </section>
+        <Suspense fallback={<CampaignSpotlightFallback />}>
+          <CampaignSpotlight />
+        </Suspense>
 
         <section className="campaign-plan-grid" aria-label="Campaign plan">
           <article className="campaign-plan-card">
             <p className="eyebrow">CAMPAIGN CONCEPT</p>
             <h2>Show the story behind the second look.</h2>
             <p>
-              A short-form editorial idea pairing close-up condition details
-              with styling prompts. The creative would explain how transparent
-              descriptions can help people assess a pre-owned pair—without
-              claiming this sample product is real or inspected.
+              Editorial visual storytelling pairing close-up wear details with
+              everyday styling prompts, helping shoppers evaluate pre-owned pairs
+              confidently without guesswork.
             </p>
           </article>
           <article className="campaign-plan-card campaign-plan-dark">
             <p className="eyebrow">AUDIENCE &amp; MAIN MESSAGE</p>
-            <h2>For students exploring personal style.</h2>
+            <h2>For style-conscious wearers.</h2>
             <p>
-              Proposed audience: students and young adults in Vietnam. Main
-              message: “Pre-loved kicks. Fresh style.” No audience research or
-              campaign response is claimed.
+              Intended audience: young adults exploring circular streetwear in
+              Vietnam. Core message: “Pre-loved kicks. Fresh style.” No live
+              audience metrics or campaign engagement are claimed.
             </p>
           </article>
         </section>
@@ -132,13 +89,17 @@ export default function CampaignPage() {
             </p>
           </div>
           <div className="campaign-target-list">
-            {proposedTargets.map((item) => (
+            {proposedTargets.map((item, index) => (
               <article className="campaign-target" key={item.metric}>
-                <div>
-                  <h3>{item.metric}</h3>
-                  <p>{item.deadline}</p>
+                <div className="campaign-target-top">
+                  <span className="eyebrow">
+                    PROPOSED TARGET · {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="campaign-target-badge">NOT MEASURED</span>
                 </div>
                 <strong>{item.target}</strong>
+                <h3>{item.metric}</h3>
+                <p>{item.deadline}</p>
                 <small>{item.note}</small>
               </article>
             ))}

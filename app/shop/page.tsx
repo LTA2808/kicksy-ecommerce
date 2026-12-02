@@ -1,20 +1,46 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import LoadingState from "../components/loading-state";
 import ShopBrowser from "../components/shop-browser";
-import { getCatalogProducts } from "../lib/supabase/catalog";
+import { parseShopSearchParams } from "../lib/catalog-pagination";
+import { getPaginatedCatalogProducts } from "../lib/supabase/catalog";
 
 export const metadata: Metadata = {
-  title: "Shop demo pairs — KICKSY.",
+  title: "Shop sneakers — KICKSY.",
   description:
-    "Search and filter fictional secondhand sneaker listings in the KICKSY university demo.",
+    "Browse curated pre-owned sneakers sorted by brand, EU size, condition grade and price.",
 };
 
-export default async function ShopPage() {
-  const catalog = await getCatalogProducts();
+async function ShopCatalogLoader({
+  searchParams,
+}: {
+  searchParams: PageProps<"/shop">["searchParams"];
+}) {
+  const rawParams = await searchParams;
+  const filters = parseShopSearchParams(rawParams);
+  const catalog = await getPaginatedCatalogProducts(filters);
+
   return (
     <ShopBrowser
-      products={catalog.products}
+      availableBrands={catalog.availableBrands}
+      availableSizes={catalog.availableSizes}
       catalogSource={catalog.source}
+      filteredCount={catalog.filteredCount}
+      initialFilters={filters}
       notice={catalog.notice}
+      page={catalog.page}
+      pageSize={catalog.pageSize}
+      products={catalog.products}
+      totalCatalogCount={catalog.totalCatalogCount}
+      totalPages={catalog.totalPages}
     />
+  );
+}
+
+export default function ShopPage({ searchParams }: PageProps<"/shop">) {
+  return (
+    <Suspense fallback={<LoadingState label="Loading sneakers…" variant="shop" />}>
+      <ShopCatalogLoader searchParams={searchParams} />
+    </Suspense>
   );
 }

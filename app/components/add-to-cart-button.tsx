@@ -37,29 +37,28 @@ export default function AddToCartButton({
         onClick={handleAdd}
         type="button"
       >
-        Add to demo cart <span aria-hidden="true">+</span>
+        Add to cart <span aria-hidden="true">+</span>
       </button>
       {!demoCartEnabled ? (
         <p className="cart-action-feedback" role="status">
-          This sample is unavailable in the demo cart. This is not a real stock
-          status.
+          This pair is currently unavailable.
         </p>
       ) : null}
       {feedback ? (
         <p className="cart-action-feedback" aria-live="polite" role="status">
           {feedback === "added" ? (
-            "Added to your demo cart."
+            "Added to your cart."
           ) : feedback === "already-added" ? (
             <>
-              This unique sample is already in your cart.{" "}
+              This single-pair listing is already in your cart.{" "}
               <Link href="/cart">View cart</Link>
             </>
           ) : feedback === "unavailable" ? (
-            "This sample is unavailable in the demo cart."
+            "This sneaker is currently unavailable."
           ) : feedback === "limit-reached" ? (
-            "The demo cart supports up to 20 unique pairs."
+            "Your cart supports up to 20 unique pairs."
           ) : (
-            "This demo listing could not be found. Please return to the shop."
+            "This listing could not be found. Please return to the shop."
           )}
         </p>
       ) : null}

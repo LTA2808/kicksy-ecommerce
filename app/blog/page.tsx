@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import EditorialCover from "../components/editorial-cover";
 import EditorialPage, { EditorialHero } from "../components/editorial-page";
 import { blogPosts } from "../data/blog-posts";
 
@@ -14,24 +15,33 @@ export default function BlogPage() {
     <EditorialPage>
       <div className="editorial-container">
         <EditorialHero
-          eyebrow="THE KICKSY JOURNAL · STUDENT PROJECT"
+          eyebrow="THE KICKSY JOURNAL"
           title="Field notes for your next pair."
-          description="Original educational guides about pre-owned sneaker condition, sizing, care and re-commerce. These articles are project content, not product listings or professional inspection advice."
+          description="Original guides on inspecting pre-owned sneakers, grading condition, sizing and everyday care."
         />
         <div className="blog-grid">
           {blogPosts.map((post, index) => (
             <article className="blog-card" key={post.slug}>
-              <div
-                className={`editorial-image-placeholder editorial-placeholder-${index + 1}`}
-                role="img"
-                aria-label={`Development illustration placeholder for ${post.title}; no third-party photo used`}
+              <Link
+                aria-label={`Read guide: ${post.title}`}
+                className="blog-card-cover-link"
+                href={`/blog/${post.slug}`}
               >
-                <span aria-hidden="true">KICKSY FIELD NOTES</span>
-                <strong aria-hidden="true">{String(index + 1).padStart(2, "0")}</strong>
-                <small>ILLUSTRATION PLACEHOLDER</small>
-              </div>
+                <EditorialCover
+                  index={index}
+                  slug={post.slug}
+                  title={post.title}
+                />
+              </Link>
               <div className="blog-card-content">
-                <p className="eyebrow">STUDENT PROJECT GUIDE · {String(index + 1).padStart(2, "0")}</p>
+                <div className="blog-card-meta">
+                  <p className="eyebrow">
+                    FIELD NOTE · {String(index + 1).padStart(2, "0")}
+                  </p>
+                  <span className="blog-card-count">
+                    {post.sections.length} sections
+                  </span>
+                </div>
                 <h2>
                   <Link href={`/blog/${post.slug}`}>{post.title}</Link>
                 </h2>
@@ -44,8 +54,8 @@ export default function BlogPage() {
           ))}
         </div>
         <p className="editorial-disclaimer">
-          Written for the KICKSY university project. No author biography,
-          publication date, product review or third-party image is implied.
+          KICKSY editorial guides are general footwear notes and do not imply
+          sponsored reviews or third-party authentication.
         </p>
       </div>
     </EditorialPage>

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import EditorialPage, { EditorialHero } from "../components/editorial-page";
 
 export const metadata: Metadata = {
-  title: "About KICKSY — Student Project",
+  title: "About KICKSY.",
   description:
-    "Learn about KICKSY, a university project exploring a transparent pre-owned sneaker marketplace for students and young adults in Vietnam.",
+    "Discover KICKSY, a curated pre-owned sneaker storefront concept built around clear condition grading and circular streetwear style.",
 };
 
 export default function AboutPage() {
@@ -12,100 +13,109 @@ export default function AboutPage() {
     <EditorialPage>
       <div className="editorial-container">
         <EditorialHero
-          eyebrow="ABOUT THE PROJECT · STUDENT PROJECT 2026"
+          eyebrow="ABOUT KICKSY"
           title="Good kicks deserve another chapter."
-          description="KICKSY is an INE3060 E-commerce Big Assignment exploring how a pre-owned sneaker marketplace might help students and young adults in Vietnam discover personal style with clearer condition information."
+          description="KICKSY brings circular sneaker curation together with clear wear notes, EU sizing and a clean retail browsing experience."
         />
 
         <section className="editorial-section" aria-labelledby="story-title">
           <div className="editorial-section-heading">
             <p className="eyebrow">THE BRAND STORY</p>
-            <h2 id="story-title">A marketplace idea, built as a learning project.</h2>
+            <h2 id="story-title">A clearer way to shop pre-owned footwear.</h2>
           </div>
           <div className="editorial-copy">
             <p>
-              KICKSY began with a simple question: could a secondhand sneaker
-              experience feel more approachable when listings explain their
-              condition plainly? The project explores that idea through a
-              black, white and neon-lime storefront, sample listings and a
-              simulated order journey.
+              KICKSY started with a straightforward goal: make pre-loved
+              sneakers feel effortless to compare by presenting condition tiers,
+              EU sizing and wear descriptions plainly upfront.
             </p>
             <p>
-              This website is a university educational demo, not an operating
-              sneaker business. Product names, brand labels, prices, sizes,
-              condition notes and imagery are fictional or illustrative.
-              There are no verified sellers, inspected pairs, deliveries or
-              purchases.
+              Please note: KICKSY currently operates as a preview storefront and
+              checkout simulation. Online card processing, live fulfillment and
+              third-party physical authentication are not operating.
             </p>
           </div>
         </section>
 
-        <section className="editorial-card-grid" aria-label="Proposed direction">
+        <section className="editorial-card-grid" aria-label="Brand direction">
           <article className="editorial-card">
-            <p className="eyebrow">PROPOSED VISION</p>
+            <p className="eyebrow">VISION</p>
             <h2>A more considered way to find your next pair.</h2>
             <p>
-              If developed beyond coursework, KICKSY would aim to make
-              pre-owned sneakers easier to explore through accessible listings
-              and understandable condition descriptions.
+              Keep wearable silhouettes in circulation by pairing structured
+              condition grades with thoughtful editorial presentation.
             </p>
           </article>
           <article className="editorial-card editorial-card-dark">
-            <p className="eyebrow">PROPOSED MISSION</p>
+            <p className="eyebrow">MISSION</p>
             <h2>Make the details part of the style.</h2>
             <p>
-              The proposed marketplace would help buyers compare disclosed
-              wear, sizing information and seller-provided details before
-              deciding whether a pair suits them.
+              Give every sneaker listing clear wear notes, EU sizing and
+              transparent condition expectations before you add to cart.
             </p>
           </article>
         </section>
 
         <section className="editorial-section" aria-labelledby="audience-title">
           <div className="editorial-section-heading">
-            <p className="eyebrow">WHO THE IDEA IS FOR</p>
-            <h2 id="audience-title">Students and young adults in Vietnam.</h2>
+            <p className="eyebrow">WHO WE DESIGN FOR</p>
+            <h2 id="audience-title">Sneaker enthusiasts across Vietnam.</h2>
           </div>
           <div className="editorial-copy">
             <p>
-              They are the concept’s intended audience—not a measured customer
-              segment. The project is designed around people interested in
-              sneaker style, pre-owned options and clearer product information.
-              No market research or demand results are claimed here.
+              Tailored for young adults and everyday wearers looking for
+              accessible, well-presented secondhand rotation pieces without
+              clutter.
             </p>
           </div>
         </section>
 
-        <section className="implementation-grid" aria-label="Current status">
+        <section className="implementation-grid" aria-label="Platform capabilities">
           <article>
-            <p className="eyebrow">IMPLEMENTED IN THIS DEMO</p>
-            <h2>What works on this project site</h2>
+            <div className="implementation-head">
+              <p className="eyebrow">ACTIVE ON STOREFRONT</p>
+              <span className="status-pill status-pill-active">ACTIVE</span>
+            </div>
+            <h2>Available storefront features</h2>
             <ul>
-              <li>Sample product browsing and product-detail routes</li>
-              <li>A browser-persisted cart and non-payment checkout flow</li>
-              <li>Supabase-backed DEMO order records when configured</li>
-              <li>A protected admin area for managing demo records</li>
+              <li>Full sneaker catalog filtering by brand, EU size, condition &amp; price</li>
+              <li>Persistent browser cart and 3-step simulated checkout flow</li>
+              <li>Supabase-backed catalog and simulated order tracking</li>
+              <li>Protected admin portal for managing listings &amp; order states</li>
             </ul>
             <p className="editorial-small">
-              These features demonstrate software behavior; they do not
-              represent live inventory or commercial service.
+              Supports full end-to-end simulation without real payments.
             </p>
           </article>
           <article>
-            <p className="eyebrow">PLANNED, NOT OPERATING</p>
-            <h2>What would need to exist before launch</h2>
+            <div className="implementation-head">
+              <p className="eyebrow">NOT CURRENTLY ACTIVE</p>
+              <span className="status-pill status-pill-muted">OFFLINE</span>
+            </div>
+            <h2>Services not yet connected</h2>
             <ul>
-              <li>Real sellers, inspected listings and evidence-backed photos</li>
-              <li>A documented condition standard and buyer support process</li>
-              <li>Operational delivery, payment and dispute arrangements</li>
-              <li>Approved privacy, consumer and business procedures</li>
+              <li>Live payment gateways and bank transfers</li>
+              <li>Automated courier shipping and package tracking</li>
+              <li>Independent sneaker authentication certificates</li>
+              <li>Customer refund processing and commercial warranties</li>
             </ul>
             <p className="editorial-small">
-              None of those real-world services are offered by this student
-              project.
+              These operational capabilities are not active on this preview site.
             </p>
           </article>
         </section>
+
+        <nav className="editorial-cta-strip" aria-label="Explore next">
+          <Link className="editorial-link" href="/shop">
+            Shop sneakers <span aria-hidden="true">↗</span>
+          </Link>
+          <Link className="editorial-link" href="/campaign">
+            Explore campaign lookbook <span aria-hidden="true">↗</span>
+          </Link>
+          <Link className="editorial-link" href="/faq">
+            Read FAQ <span aria-hidden="true">↗</span>
+          </Link>
+        </nav>
       </div>
     </EditorialPage>
   );

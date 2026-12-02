@@ -3,9 +3,9 @@ import ContactDemoForm from "../components/contact-demo-form";
 import EditorialPage, { EditorialHero } from "../components/editorial-page";
 
 export const metadata: Metadata = {
-  title: "Contact KICKSY — Student Project",
+  title: "Contact — KICKSY.",
   description:
-    "Use the KICKSY student-project contact form for a local validation demonstration. Messages are not sent or saved.",
+    "Preview contact form at KICKSY with client-side validation only. Messages are not transmitted or stored.",
 };
 
 export default function ContactPage() {
@@ -13,22 +13,31 @@ export default function ContactPage() {
     <EditorialPage>
       <div className="editorial-container">
         <EditorialHero
-          eyebrow="CONTACT · EDUCATIONAL DEMO"
-          title="Say hello to the project."
-          description="This page demonstrates an accessible contact form. KICKSY has no public business contact channel, and the form does not send or store messages."
+          eyebrow="CONTACT"
+          title="Get in touch."
+          description="This contact form currently runs client-side validation only. No support inbox is connected, and submitted messages are not transmitted or saved."
         />
         <section className="contact-layout" aria-labelledby="contact-form-title">
           <div className="contact-aside">
-            <p className="eyebrow">STUDENT PROJECT · INE3060</p>
-            <h2 id="contact-form-title">A form for testing, not delivery.</h2>
+            <p className="eyebrow">FORM PREVIEW</p>
+            <h2 id="contact-form-title">Client-side validation only.</h2>
             <p>
-              Try the validation with fictional sample text only. No email
-              address, phone number, office, social account or business address
-              is being represented here.
+              You can test required field checks and email formatting directly in
+              your browser. Please avoid sharing sensitive personal details.
             </p>
+            <dl className="contact-scope-box">
+              <div>
+                <dt>BEHAVIOR</dt>
+                <dd>Client-side validation only</dd>
+              </div>
+              <div>
+                <dt>TRANSMISSION</dt>
+                <dd>None · No inbox backend connected</dd>
+              </div>
+            </dl>
             <p className="editorial-small">
-              A future live version would need a monitored contact channel,
-              consent wording and a defined data-retention process.
+              No public customer-support phone number, physical office address, or
+              mail server is active on this preview storefront.
             </p>
           </div>
           <ContactDemoForm />

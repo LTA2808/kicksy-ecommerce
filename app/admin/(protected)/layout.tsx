@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -26,11 +27,19 @@ async function AuthorizedAdmin({ children }: { children: ReactNode }) {
   }
   if (access.status === "unavailable") {
     return (
-      <main className="admin-loading-page">
-        <section className="admin-empty-state" role="alert">
+      <main className="admin-loading-page" id="main-content" tabIndex={-1}>
+        <section className="admin-empty-state admin-unavailable-card" role="alert">
           <p className="eyebrow">AUTHORIZATION UNAVAILABLE</p>
           <h1>Admin access could not be verified.</h1>
           <p>Check Supabase Auth and the admin role migration, then retry.</p>
+          <div className="admin-empty-actions">
+            <Link className="button button-lime" href="/admin/login">
+              Go to admin sign in <span aria-hidden="true">↗</span>
+            </Link>
+            <Link className="admin-secondary-button" href="/">
+              Return to storefront
+            </Link>
+          </div>
         </section>
       </main>
     );

@@ -8,14 +8,16 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { demoProducts } from "../data/demo-products";
-
 const CART_STORAGE_KEY = "kicksy-demo-cart-v1";
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const legacyProductsBySlug = new Map(
-  demoProducts.map((product) => [product.slug, product]),
-);
+const legacySlugToUuid: Record<string, string> = {
+  "court-shift-low": "11111111-1111-4111-8111-111111111101",
+  "trackline-runner": "11111111-1111-4111-8111-111111111102",
+  "everyday-pace": "11111111-1111-4111-8111-111111111104",
+  "city-loop-classic": "11111111-1111-4111-8111-111111111105",
+  "night-route-runner": "11111111-1111-4111-8111-111111111106",
+};
 
 type CartResult =
   | "added"
@@ -101,13 +103,13 @@ function parseStoredCart(raw: string | null): ParsedCart {
       return [id];
     }
 
-    const legacyProduct = legacyProductsBySlug.get(id);
-    if (!legacyProduct || !legacyProduct.demoCartEnabled) {
+    const legacyUuid = legacySlugToUuid[id];
+    if (!legacyUuid) {
       return [];
     }
 
     migratedLegacyId = true;
-    return [legacyProduct.id];
+    return [legacyUuid];
   });
   const uniqueIds = [...new Set(validIds)].slice(0, 20);
 

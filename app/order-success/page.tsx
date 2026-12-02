@@ -4,9 +4,9 @@ import SiteFooter from "../components/site-footer";
 import SiteHeader from "../components/site-header";
 
 export const metadata: Metadata = {
-  title: "Demo confirmation — KICKSY.",
+  title: "Order Confirmation — KICKSY.",
   description:
-    "Database-confirmed educational demo order reference. No payment is processed.",
+    "Simulated order reference recorded at KICKSY. No payment was processed.",
 };
 
 export default function OrderSuccessPage() {

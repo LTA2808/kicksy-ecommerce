@@ -37,7 +37,7 @@ export async function PATCH(
     (body.value.status !== "available" && body.value.status !== "sold")
   ) {
     return adminJson(
-      { error: "Reserved status is controlled by demo order actions." },
+      { error: "Reserved status is controlled by simulated order actions." },
       400,
     );
   }
@@ -50,14 +50,14 @@ export async function PATCH(
   if (error) {
     if (error.code === "P0001") {
       return adminJson(
-        { error: "This product is reserved by an active demo order." },
+        { error: "This product is reserved by an active simulated order." },
         409,
       );
     }
     if (error.code === "22023") {
       return adminJson({ error: "That product status is not allowed." }, 400);
     }
-    return adminJson({ error: "The demo product status could not be changed." }, 502);
+    return adminJson({ error: "The product status could not be changed." }, 502);
   }
 
   return adminJson({ status });

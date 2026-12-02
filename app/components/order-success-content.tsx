@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { useDemoCart } from "./cart-provider";
+import CheckoutStepper from "./checkout-stepper";
 
 export default function OrderSuccessContent() {
   const { isHydrated, lastDemoOrder } = useDemoCart();
 
   if (!isHydrated) {
     return (
-      <main className="commerce-page section-shell">
+      <main className="commerce-page section-shell" id="main-content" tabIndex={-1}>
         <p className="commerce-loading" role="status">
-          Checking this session’s demo confirmation…
+          Checking your order confirmation…
         </p>
       </main>
     );
@@ -18,16 +19,16 @@ export default function OrderSuccessContent() {
 
   if (!lastDemoOrder) {
     return (
-      <main className="commerce-page section-shell">
+      <main className="commerce-page section-shell" id="main-content" tabIndex={-1}>
         <section className="commerce-empty" aria-labelledby="confirmation-missing">
-          <p className="eyebrow">SESSION-ONLY DEMO</p>
-          <h1 id="confirmation-missing">No demo confirmation found.</h1>
+          <p className="eyebrow">ORDER STATUS</p>
+          <h1 id="confirmation-missing">No recent order confirmation found.</h1>
           <p>
-            Confirmations exist only in the current page session and are not
-            saved to a backend.
+            Confirmations are displayed immediately after completing the
+            simulated checkout in your current browser session.
           </p>
           <Link className="button button-lime" href="/shop">
-            Return to the demo shop <span aria-hidden="true">↗</span>
+            Continue shopping <span aria-hidden="true">↗</span>
           </Link>
         </section>
       </main>
@@ -35,30 +36,38 @@ export default function OrderSuccessContent() {
   }
 
   return (
-    <main className="commerce-page section-shell">
+    <main className="commerce-page section-shell" id="main-content" tabIndex={-1}>
+      <CheckoutStepper currentStep="done" />
       <section className="order-success-card" aria-labelledby="success-title">
         <span className="order-success-mark" aria-hidden="true">
           ✓
         </span>
-        <p className="eyebrow">SIMULATED · NO PAYMENT TAKEN</p>
-        <h1 id="success-title">Demo flow complete.</h1>
+        <p className="eyebrow">ORDER SIMULATION · NO PAYMENT CHARGED</p>
+        <h1 id="success-title">Order recorded.</h1>
         <p>
-          A demo order record was saved to the configured Supabase database.
-          This is not a real commercial order: no payment was requested or
-          collected.
+          Your simulated order reference has been saved to the database. No
+          payment was charged and no physical shipment will be dispatched.
         </p>
         <dl className="order-reference">
           <div>
-            <dt>DEMO REFERENCE</dt>
+            <dt>ORDER REFERENCE</dt>
             <dd>{lastDemoOrder.reference}</dd>
+          </div>
+          <div>
+            <dt>PAYMENT</dt>
+            <dd>None (Simulation only)</dd>
+          </div>
+          <div>
+            <dt>STATUS</dt>
+            <dd>Saved in database</dd>
           </div>
         </dl>
         <div className="order-success-actions">
           <Link className="button button-lime" href="/shop">
-            Explore more demo pairs <span aria-hidden="true">↗</span>
+            Continue shopping <span aria-hidden="true">↗</span>
           </Link>
           <Link className="detail-back-link" href="/">
-            Back to KICKSY home
+            Back to home
           </Link>
         </div>
       </section>

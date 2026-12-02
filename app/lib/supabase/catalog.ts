@@ -7,7 +7,16 @@ import type {
   DemoProduct,
   ProductStatus,
 } from "../../types/product";
-import type { CatalogResult } from "../../types/catalog";
+import type { CatalogResult, CatalogSource } from "../../types/catalog";
+import {
+  filterSortPaginateCatalog,
+  isValidCondition,
+  sanitizeShopSearchTerm,
+  SHOP_PAGE_SIZE,
+  type PaginatedCatalogView,
+  type ShopFilterState,
+} from "../catalog-pagination";
+import { selectFeaturedProducts } from "../catalog-featured";
 import type { Database } from "./database.types";
 import { createPublicSupabaseClient } from "./server";
 
@@ -34,12 +43,14 @@ function isSafeImageUrl(value: string): boolean {
   }
 }
 
-function getDevelopmentFallback(notice: string): CatalogResult {
+function getDevelopmentFallback(notice: string, limit?: number): CatalogResult {
   if (process.env.NODE_ENV === "development") {
+    const products =
+      limit !== undefined ? selectFeaturedProducts(demoProducts, limit) : demoProducts;
     return {
-      products: demoProducts,
+      products,
       source: "development-fallback",
-      notice: `${notice} Showing fictional development-only demo listings.`,
+      notice: `${notice} Showing development-only sample listings.`,
     };
   }
 
@@ -158,7 +169,8 @@ export async function getCatalogProducts(options?: {
 
     const { data: productRows, error: productError } = await productQuery
       .order("created_at", { ascending: true })
-      .limit(100);
+      .order("id", { ascending: true })
+      .limit(options?.ids || options?.slug ? 100 : 1000);
 
     if (productError || !productRows) {
       return getDevelopmentFallback(
@@ -210,11 +222,337 @@ export async function getCatalogProducts(options?: {
       source: "supabase",
       notice:
         invalidCount > 0
-          ? `${invalidCount} invalid or incomplete demo listing(s) were omitted.`
+          ? `${invalidCount} invalid or incomplete listing(s) were omitted.`
           : undefined,
     };
   } catch {
     return getDevelopmentFallback(
+      "The Supabase catalog could not be reached.",
+    );
+  }
+}
+
+export async function getFeaturedCatalogProducts(
+  limit = 4,
+): Promise<CatalogResult> {
+  if (limit <= 0) {
+    return { products: [], source: "supabase" };
+  }
+
+  let supabase: ReturnType<typeof createPublicSupabaseClient>;
+  try {
+    supabase = createPublicSupabaseClient();
+  } catch {
+    return getDevelopmentFallback(
+      "Supabase configuration is invalid or unavailable.",
+      limit,
+    );
+  }
+
+  if (!supabase) {
+    return getDevelopmentFallback("Supabase is not configured.", limit);
+  }
+
+  try {
+    const { data: productRows, error: productError } = await supabase
+      .from("products")
+      .select(
+        "id,slug,sku,name,brand,size_eu,condition_grade,defects,description,price_vnd,status,is_published,is_demo,created_at,updated_at",
+      )
+      .eq("is_published", true)
+      .eq("is_demo", true)
+      .order("status", { ascending: true })
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .limit(limit);
+
+    if (productError || !productRows) {
+      return getDevelopmentFallback(
+        "The Supabase catalog could not be loaded.",
+        limit,
+      );
+    }
+    if (productRows.length === 0) {
+      return { products: [], source: "supabase" };
+    }
+
+    const { data: imageRows, error: imageError } = await supabase
+      .from("product_images")
+      .select("id,product_id,image_url,sort_order")
+      .in(
+        "product_id",
+        productRows.map((product) => product.id),
+      )
+      .order("sort_order", { ascending: true });
+
+    if (imageError || !imageRows) {
+      return getDevelopmentFallback(
+        "The Supabase product images could not be loaded.",
+        limit,
+      );
+    }
+
+    const imagesByProduct = new Map<string, ProductImageRow[]>();
+    for (const image of imageRows) {
+      const currentImages = imagesByProduct.get(image.product_id) ?? [];
+      currentImages.push(image);
+      imagesByProduct.set(image.product_id, currentImages);
+    }
+
+    const products = productRows.flatMap((row, index) => {
+      const product = mapProduct(
+        row,
+        imagesByProduct.get(row.id) ?? [],
+        index,
+      );
+      return product ? [product] : [];
+    });
+
+    return {
+      products,
+      source: "supabase",
+    };
+  } catch {
+    return getDevelopmentFallback(
+      "The Supabase catalog could not be reached.",
+      limit,
+    );
+  }
+}
+
+export type PaginatedCatalogResult = PaginatedCatalogView & {
+  source: CatalogSource;
+  notice?: string;
+};
+
+function getPaginatedFallback(
+  filters: ShopFilterState,
+  pageSize: number,
+  notice: string,
+): PaginatedCatalogResult {
+  if (process.env.NODE_ENV === "development") {
+    return {
+      ...filterSortPaginateCatalog(demoProducts, filters, pageSize),
+      source: "development-fallback",
+      notice: `${notice} Showing development-only sample listings.`,
+    };
+  }
+
+  return {
+    products: [],
+    page: 1,
+    pageSize,
+    totalCatalogCount: 0,
+    filteredCount: 0,
+    totalPages: 1,
+    availableBrands: [],
+    availableSizes: [],
+    source: "unavailable",
+    notice: "The product catalog is temporarily unavailable.",
+  };
+}
+
+export async function getPaginatedCatalogProducts(
+  filters: ShopFilterState,
+  pageSize = SHOP_PAGE_SIZE,
+): Promise<PaginatedCatalogResult> {
+  let supabase: ReturnType<typeof createPublicSupabaseClient>;
+  try {
+    supabase = createPublicSupabaseClient();
+  } catch {
+    return getPaginatedFallback(
+      filters,
+      pageSize,
+      "Supabase configuration is invalid or unavailable.",
+    );
+  }
+
+  if (!supabase) {
+    return getPaginatedFallback(
+      filters,
+      pageSize,
+      "Supabase is not configured.",
+    );
+  }
+
+  const client = supabase;
+  const searchTerm = sanitizeShopSearchTerm(filters.q);
+
+  function buildFilteredQuery(from: number, to: number) {
+    let query = client
+      .from("products")
+      .select(
+        "id,slug,sku,name,brand,size_eu,condition_grade,defects,description,price_vnd,status,is_published,is_demo,created_at,updated_at",
+        { count: "exact" },
+      )
+      .eq("is_published", true)
+      .eq("is_demo", true);
+
+    if (searchTerm) {
+      const pattern = `%${searchTerm}%`;
+      query = query.or(`name.ilike.${pattern},brand.ilike.${pattern}`);
+    }
+    if (filters.brand) {
+      query = query.eq("brand", filters.brand);
+    }
+    if (filters.size) {
+      query = query.eq("size_eu", Number(filters.size));
+    }
+    if (isValidCondition(filters.condition)) {
+      query = query.eq("condition_grade", filters.condition);
+    }
+    if (filters.minPrice !== "") {
+      query = query.gte("price_vnd", Number(filters.minPrice));
+    }
+    if (filters.maxPrice !== "") {
+      query = query.lte("price_vnd", Number(filters.maxPrice));
+    }
+
+    if (filters.sort === "price-asc") {
+      query = query
+        .order("price_vnd", { ascending: true })
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true });
+    } else if (filters.sort === "price-desc") {
+      query = query
+        .order("price_vnd", { ascending: false })
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true });
+    } else {
+      query = query
+        .order("status", { ascending: true })
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true });
+    }
+
+    return query.range(from, to);
+  }
+
+  try {
+    const startOffset = (filters.page - 1) * pageSize;
+    const [facetsRes, pageRes] = await Promise.all([
+      client
+        .from("products")
+        .select("brand,size_eu")
+        .eq("is_published", true)
+        .eq("is_demo", true)
+        .range(0, 999),
+      buildFilteredQuery(startOffset, startOffset + pageSize - 1),
+    ]);
+
+    if (facetsRes.error || pageRes.error || !facetsRes.data || !pageRes.data) {
+      return getPaginatedFallback(
+        filters,
+        pageSize,
+        "The Supabase catalog could not be loaded.",
+      );
+    }
+
+    const availableBrands = [
+      ...new Set(facetsRes.data.map((row) => row.brand.trim()).filter(Boolean)),
+    ].sort();
+    const availableSizes = [
+      ...new Set(
+        facetsRes.data
+          .map((row) => row.size_eu)
+          .filter((size) => Number.isSafeInteger(size) && size >= 1 && size <= 60),
+      ),
+    ].sort((a, b) => a - b);
+
+    const totalCatalogCount = facetsRes.data.length;
+    const filteredCount = pageRes.count ?? pageRes.data.length;
+    const totalPages = Math.max(1, Math.ceil(filteredCount / pageSize));
+    const effectivePage = Math.min(filters.page, totalPages);
+
+    let productRows = pageRes.data;
+    if (effectivePage !== filters.page && filteredCount > 0) {
+      const clampedStart = (effectivePage - 1) * pageSize;
+      const clampedRes = await buildFilteredQuery(
+        clampedStart,
+        clampedStart + pageSize - 1,
+      );
+      if (clampedRes.error || !clampedRes.data) {
+        return getPaginatedFallback(
+          filters,
+          pageSize,
+          "The Supabase catalog could not be loaded.",
+        );
+      }
+      productRows = clampedRes.data;
+    }
+
+    if (productRows.length === 0) {
+      return {
+        products: [],
+        page: effectivePage,
+        pageSize,
+        totalCatalogCount,
+        filteredCount,
+        totalPages,
+        availableBrands,
+        availableSizes,
+        source: "supabase",
+      };
+    }
+
+    const { data: imageRows, error: imageError } = await client
+      .from("product_images")
+      .select("id,product_id,image_url,sort_order")
+      .in(
+        "product_id",
+        productRows.map((product) => product.id),
+      )
+      .order("sort_order", { ascending: true });
+
+    if (imageError || !imageRows) {
+      return getPaginatedFallback(
+        filters,
+        pageSize,
+        "The Supabase product images could not be loaded.",
+      );
+    }
+
+    const imagesByProduct = new Map<string, ProductImageRow[]>();
+    for (const image of imageRows) {
+      const currentImages = imagesByProduct.get(image.product_id) ?? [];
+      currentImages.push(image);
+      imagesByProduct.set(image.product_id, currentImages);
+    }
+
+    const rowOffset = (effectivePage - 1) * pageSize;
+    let invalidCount = 0;
+    const products = productRows.flatMap((row, index) => {
+      const product = mapProduct(
+        row,
+        imagesByProduct.get(row.id) ?? [],
+        rowOffset + index,
+      );
+      if (!product) {
+        invalidCount += 1;
+        return [];
+      }
+      return [product];
+    });
+
+    return {
+      products,
+      page: effectivePage,
+      pageSize,
+      totalCatalogCount,
+      filteredCount,
+      totalPages,
+      availableBrands,
+      availableSizes,
+      source: "supabase",
+      notice:
+        invalidCount > 0
+          ? `${invalidCount} invalid or incomplete listing(s) were omitted.`
+          : undefined,
+    };
+  } catch {
+    return getPaginatedFallback(
+      filters,
+      pageSize,
       "The Supabase catalog could not be reached.",
     );
   }

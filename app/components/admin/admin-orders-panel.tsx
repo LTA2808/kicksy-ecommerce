@@ -84,10 +84,20 @@ function nextStatuses(status: OrderStatus): OrderStatus[] {
 }
 
 const statusLabels: Record<OrderStatus, string> = {
-  demo_pending: "Pending · demo",
-  reserved: "Reserved · demo",
-  cancelled: "Cancelled · demo",
-  completed: "Completed · demo",
+  demo_pending: "Pending · simulated",
+  reserved: "Reserved · simulated",
+  cancelled: "Cancelled · simulated",
+  completed: "Completed · simulated",
+};
+
+type OrderFilter = "all" | OrderStatus;
+
+const orderFilterLabels: Record<OrderFilter, string> = {
+  all: "All",
+  demo_pending: "Pending",
+  reserved: "Reserved",
+  completed: "Completed",
+  cancelled: "Cancelled",
 };
 
 type OrdersResult = { orders: AdminOrder[] } | { error: string };
@@ -132,6 +142,7 @@ export default function AdminOrdersPanel() {
   const [actionError, setActionError] = useState("");
   const [feedback, setFeedback] = useState("");
   const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<OrderFilter>("all");
   const [statusSelections, setStatusSelections] = useState<
     Record<string, OrderStatus>
   >({});
@@ -175,14 +186,30 @@ export default function AdminOrdersPanel() {
     return () => controller.abort();
   }, []);
 
+  const filterCounts = useMemo(
+    () => ({
+      all: orders.length,
+      demo_pending: orders.filter((o) => o.orderStatus === "demo_pending")
+        .length,
+      reserved: orders.filter((o) => o.orderStatus === "reserved").length,
+      completed: orders.filter((o) => o.orderStatus === "completed").length,
+      cancelled: orders.filter((o) => o.orderStatus === "cancelled").length,
+    }),
+    [orders],
+  );
+
   const visibleOrders = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return term
-      ? orders.filter((order) =>
-          order.publicOrderCode.toLowerCase().includes(term),
-        )
-      : orders;
-  }, [orders, query]);
+    return orders.filter((order) => {
+      if (statusFilter !== "all" && order.orderStatus !== statusFilter) {
+        return false;
+      }
+      if (!term) {
+        return true;
+      }
+      return order.publicOrderCode.toLowerCase().includes(term);
+    });
+  }, [orders, query, statusFilter]);
 
   async function applyStatus(order: AdminOrder) {
     const status = statusSelections[order.id];
@@ -190,6 +217,14 @@ export default function AdminOrdersPanel() {
       return;
     }
 
+    if (
+      status === "reserved" &&
+      !window.confirm(
+        `Mark demo order ${order.publicOrderCode} as reserved and hold its demo pair(s)? No payment was taken.`,
+      )
+    ) {
+      return;
+    }
     if (
       status === "cancelled" &&
       !window.confirm(
@@ -244,26 +279,77 @@ export default function AdminOrdersPanel() {
   return (
     <section className="admin-page" aria-labelledby="admin-orders-title">
       <div className="admin-page-heading">
-        <p className="eyebrow">ORDER OPERATIONS · DEMO ONLY</p>
+        <p className="eyebrow">ORDER OPERATIONS · SIMULATION ONLY</p>
         <h1 id="admin-orders-title">Orders.</h1>
-        <p>Customer details are revealed only when needed to process a demo order.</p>
+        <p>Delivery details are revealed on demand for simulated order review.</p>
       </div>
       {feedback ? <p className="admin-feedback" role="status">{feedback}</p> : null}
       {actionError ? <p className="admin-form-error" role="alert">{actionError}</p> : null}
 
-      <div className="admin-toolbar">
-        <label htmlFor="admin-order-search">Search by demo reference</label>
-        <input
-          id="admin-order-search"
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="DEMO-…"
-          type="search"
-          value={query}
-        />
+      <div className="admin-controls-bar">
+        <div className="admin-toolbar">
+          <label htmlFor="admin-order-search">Search by order reference</label>
+          <div className="admin-search-row">
+            <input
+              id="admin-order-search"
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="DEMO-…"
+              type="search"
+              value={query}
+            />
+            {query ? (
+              <button
+                className="admin-secondary-button admin-clear-btn"
+                onClick={() => setQuery("")}
+                type="button"
+              >
+                Clear
+              </button>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="admin-filter-group" role="group" aria-label="Filter simulated orders by status">
+          {(Object.keys(orderFilterLabels) as OrderFilter[]).map((key) => {
+            const active = statusFilter === key;
+            return (
+              <button
+                aria-pressed={active}
+                className={`admin-filter-pill ${active ? "is-active" : ""}`}
+                key={key}
+                onClick={() => setStatusFilter(key)}
+                type="button"
+              >
+                <span>{orderFilterLabels[key]}</span>
+                <span className="admin-filter-count">{filterCounts[key]}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
+      {!isLoading && !loadError && orders.length > 0 ? (
+        <p className="admin-results-count">
+          Showing {visibleOrders.length} of {orders.length} simulated orders
+        </p>
+      ) : null}
+
       {isLoading ? (
-        <p className="admin-loading-text" role="status">Loading demo orders…</p>
+        <div aria-busy="true" className="admin-skeleton-list" role="status">
+          <span className="visually-hidden">Loading simulated orders…</span>
+          {Array.from({ length: 2 }, (_, index) => (
+            <div className="admin-order-card admin-order-skeleton" key={index}>
+              <div className="admin-order-card-header">
+                <div className="admin-skeleton-lines">
+                  <span className="skeleton-block skeleton-eyebrow" />
+                  <span className="skeleton-block skeleton-title" />
+                </div>
+                <span className="skeleton-block skeleton-pill" />
+              </div>
+              <span className="skeleton-block skeleton-row-card" />
+            </div>
+          ))}
+        </div>
       ) : loadError ? (
         <div className="admin-empty-state" role="alert">
           <p>{loadError}</p>
@@ -281,8 +367,28 @@ export default function AdminOrdersPanel() {
         </div>
       ) : visibleOrders.length === 0 ? (
         <div className="admin-empty-state" role="status">
-          <h2>{orders.length === 0 ? "No demo orders yet." : "No matching orders."}</h2>
-          <p>{orders.length === 0 ? "Confirmed educational demo orders will appear here." : "Search by the complete demo reference."}</p>
+          <h2>
+            {orders.length === 0
+              ? "No demo orders yet."
+              : "No orders match the current filters."}
+          </h2>
+          <p>
+            {orders.length === 0
+              ? "Confirmed educational demo orders will appear here."
+              : "Try clearing the search reference or switching status filter."}
+          </p>
+          {orders.length > 0 ? (
+            <button
+              className="admin-secondary-button"
+              onClick={() => {
+                setQuery("");
+                setStatusFilter("all");
+              }}
+              type="button"
+            >
+              Reset filters
+            </button>
+          ) : null}
         </div>
       ) : (
         <div className="admin-order-list">
@@ -294,11 +400,20 @@ export default function AdminOrdersPanel() {
                   <div>
                     <p className="eyebrow">DEMO REFERENCE</p>
                     <h2>{order.publicOrderCode}</h2>
-                    <time dateTime={order.createdAt}>
-                      {new Date(order.createdAt).toLocaleString("vi-VN")}
-                    </time>
+                    <div className="admin-order-meta">
+                      <time dateTime={order.createdAt}>
+                        {new Date(order.createdAt).toLocaleString("vi-VN")}
+                      </time>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        {order.items.length}{" "}
+                        {order.items.length === 1 ? "pair" : "pairs"}
+                      </span>
+                    </div>
                   </div>
-                  <span className={`admin-status-pill admin-status-${order.orderStatus}`}>
+                  <span
+                    className={`admin-status-pill admin-status-${order.orderStatus}`}
+                  >
                     {statusLabels[order.orderStatus]}
                   </span>
                 </header>
@@ -397,8 +512,8 @@ export default function AdminOrdersPanel() {
         </div>
       )}
       <p className="admin-disclaimer">
-        No real order is fulfilled and no payment is collected. Do not copy these
-        fictional demo details into real customer workflows.
+        No real order is fulfilled and no payment is collected. Simulated
+        records do not represent live commercial shipments.
       </p>
     </section>
   );
