@@ -1,47 +1,48 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import EditorialPage, { EditorialHero } from "../components/editorial-page";
 
 export const metadata: Metadata = {
-  title: "FAQ — KICKSY Student Project",
+  title: "FAQ — KICKSY.",
   description:
-    "Answers about sample sizing, condition grades, authenticity, demo checkout, delivery, returns and privacy.",
+    "Answers about EU sizing, condition grades, authenticity boundaries, simulated checkout, shipping, returns and privacy.",
 };
 
 const questions = [
   {
-    question: "Can the size label guarantee that a sneaker will fit me?",
+    question: "How do I choose the right EU size?",
     answer:
-      "No. Fit can vary by model, shape, width, material, socks and personal preference. KICKSY’s sizes are fictional examples. For a real pre-owned purchase, compare measurements and model-specific guidance and ask how any measurement was taken.",
+      "Fit can vary by silhouette, upper material, toe-box width and sock thickness. Always compare your usual EU sizing across brands alongside our Sizing Guide before selecting a pair.",
   },
   {
-    question: "Are the condition grades based on an inspection?",
+    question: "What do the condition grades (Like New, Good, Fair) mean?",
     answer:
-      "No. The grades and wear descriptions on this website are sample content only; no physical sneakers have been inspected. In a future marketplace, grades should be defined and accompanied by photos of the exact pair and disclosed defects.",
+      "Condition grades summarize overall cosmetic and sole wear across three tiers: Like New, Good and Fair. Note that KICKSY does not currently provide independent third-party physical inspection certificates.",
   },
   {
-    question: "Does KICKSY verify sneaker authenticity?",
+    question: "Does KICKSY offer independent sneaker authentication?",
     answer:
-      "No. The project does not authenticate products, certify brand labels or verify sellers. A brand name or image in a demo listing is fictional or illustrative and is not evidence of authenticity.",
+      "No. KICKSY does not currently run an independent authentication lab, warranty program or certification guarantee on preview listings.",
   },
   {
-    question: "Does demo checkout create a real order?",
+    question: "What happens when I submit an order at checkout?",
     answer:
-      "It can save a clearly labeled DEMO order to the configured Supabase database so the project can demonstrate order workflows. It is not a real purchase, and no payment is requested or processed. Use fictional test information only.",
+      "Checkout runs in simulation mode: submitting records an order reference in the configured database, without requesting card details, charging payment or booking courier dispatch.",
   },
   {
-    question: "Will KICKSY deliver a pair or take payment?",
+    question: "Are shipping and cash-on-delivery supported?",
     answer:
-      "No. The website has no operational shipping, delivery or payment service. Demo order statuses do not indicate that a product exists or will be dispatched.",
+      "No. Physical delivery, courier tracking and payment collection are offline on this storefront.",
   },
   {
-    question: "Can I return an item or receive a refund?",
+    question: "How do returns and refunds work?",
     answer:
-      "No real items or payments are involved, so there are no active returns or refunds. The returns page describes a proposed future process only.",
+      "Because no payments or real shipments are processed, returns and refunds are not active. You can read the proposed returns framework on our Returns Policy page.",
   },
   {
-    question: "What happens to information entered at demo checkout?",
+    question: "How is information entered during checkout handled?",
     answer:
-      "Checkout test details may be stored in the project’s Supabase database and visible to authorized admin accounts. There is no automated retention schedule. Do not enter real personal data; see the privacy information page for details.",
+      "Simulated checkout submissions may be stored in the configured database and viewed in the protected admin portal. Please avoid entering sensitive real personal data; see the Privacy page for full details.",
   },
 ];
 
@@ -50,9 +51,9 @@ export default function FaqPage() {
     <EditorialPage>
       <div className="editorial-container">
         <EditorialHero
-          eyebrow="HELP · STUDENT PROJECT"
+          eyebrow="SUPPORT & INFORMATION"
           title="Good questions, clear answers."
-          description="KICKSY is a university demo. These answers distinguish the current software simulation from services that would require a real operating business."
+          description="Everything you need to know about sizing, condition tiers, and what is currently active vs. simulated on KICKSY."
         />
         <section className="faq-list" aria-label="Frequently asked questions">
           {questions.map((item, index) => (
@@ -69,8 +70,11 @@ export default function FaqPage() {
           ))}
         </section>
         <p className="editorial-disclaimer">
-          Still exploring the concept? Use the contact page’s validation-only
-          form. It does not send or store messages.
+          Need more information? Check the{" "}
+          <Link href="/contact">contact preview form</Link> (validates locally
+          without sending messages), or review{" "}
+          <Link href="/policies/privacy">privacy information</Link> and{" "}
+          <Link href="/policies/returns">returns policy details</Link>.
         </p>
       </div>
     </EditorialPage>

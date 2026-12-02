@@ -7,6 +7,7 @@ import type { DemoProduct } from "../types/product";
 import type { CatalogSource } from "../types/catalog";
 import { formatPriceVnd } from "../lib/format-price";
 import { useDemoCart } from "./cart-provider";
+import CheckoutStepper from "./checkout-stepper";
 
 type CheckoutField = "name" | "phone" | "address" | "city" | "note";
 type CheckoutValues = Record<CheckoutField, string>;
@@ -101,7 +102,7 @@ export default function CheckoutForm({
       unavailableProducts.length > 0
     ) {
       setSubmitError(
-        "One or more demo pairs cannot be verified or are unavailable. Review your cart before continuing.",
+        "One or more items in your cart cannot be verified or are unavailable. Review your cart before continuing.",
       );
       return;
     }
@@ -164,7 +165,7 @@ export default function CheckoutForm({
 
   if (!isHydrated) {
     return (
-      <main className="commerce-page section-shell">
+      <main className="commerce-page section-shell" id="main-content" tabIndex={-1}>
         <p className="commerce-loading" role="status">
           Restoring your demo cart…
         </p>
@@ -174,7 +175,7 @@ export default function CheckoutForm({
 
   if (catalogSource === "unavailable") {
     return (
-      <main className="commerce-page section-shell">
+      <main className="commerce-page section-shell" id="main-content" tabIndex={-1}>
         <section className="commerce-empty" role="alert">
           <p className="eyebrow">CATALOG UNAVAILABLE</p>
           <h1>Checkout is paused.</h1>
@@ -189,13 +190,13 @@ export default function CheckoutForm({
 
   if (productIds.length === 0) {
     return (
-      <main className="commerce-page section-shell">
+      <main className="commerce-page section-shell" id="main-content" tabIndex={-1}>
         <section className="commerce-empty" aria-labelledby="checkout-empty-title">
-          <p className="eyebrow">DEMO CHECKOUT</p>
+          <p className="eyebrow">CHECKOUT</p>
           <h1 id="checkout-empty-title">Your cart is empty.</h1>
-          <p>Add an available sample pair before continuing.</p>
+          <p>Add an available sneaker before continuing to checkout.</p>
           <Link className="button button-lime" href="/shop">
-            Browse demo pairs <span aria-hidden="true">↗</span>
+            Continue shopping <span aria-hidden="true">↗</span>
           </Link>
         </section>
       </main>
@@ -203,21 +204,21 @@ export default function CheckoutForm({
   }
 
   return (
-    <main className="commerce-page section-shell">
+    <main className="commerce-page section-shell" id="main-content" tabIndex={-1}>
+      <CheckoutStepper currentStep="checkout" />
       <section className="commerce-heading" aria-labelledby="checkout-title">
-        <p className="eyebrow">EDUCATIONAL SIMULATION · NO PAYMENT</p>
-        <h1 id="checkout-title">Demo checkout.</h1>
+        <p className="eyebrow">CHECKOUT</p>
+        <h1 id="checkout-title">Checkout.</h1>
         <p>
-          The form is for a front-end demonstration only. Do not enter real
-          personal information; submitted details are saved to the configured
-          demo database.
+          Enter contact and delivery details below to review and place your
+          simulated order.
         </p>
       </section>
 
       {storageWarning ? (
         <p className="commerce-notice" role="status">
-          Browser storage is unavailable. Your demo cart may be lost after a
-          refresh.
+          Browser storage is unavailable. Your cart selection may not persist
+          after refreshing.
         </p>
       ) : null}
       {recoveryNotice ? (
@@ -232,8 +233,8 @@ export default function CheckoutForm({
       ) : null}
       {missingProductIds.length > 0 || unavailableProducts.length > 0 ? (
         <p className="commerce-notice" role="alert">
-          Some saved demo pairs are missing or unavailable. Remove them from
-          your <Link href="/cart">cart</Link> before submitting.
+          Some saved items are missing or unavailable. Remove them from your{" "}
+          <Link href="/cart">cart</Link> before submitting.
         </p>
       ) : null}
 
@@ -244,11 +245,10 @@ export default function CheckoutForm({
           noValidate
           onSubmit={handleSubmit}
         >
-          <h2>Delivery details · demo only</h2>
+          <h2>Delivery details</h2>
           <p className="checkout-form-note">
-            Required fields are checked in your browser. Avoid using real
-            contact or address information. Demo details are saved to Supabase
-            only when the database confirms a successful demo order.
+            Required fields are marked with *. Please avoid entering sensitive
+            real personal information.
           </p>
 
           {Object.keys(errors).length > 0 || submitError ? (
@@ -363,9 +363,8 @@ export default function CheckoutForm({
           </div>
 
           <p className="checkout-demo-warning">
-            No card or payment details are requested. Submitting saves a
-            fictional demo order record in Supabase; it does not place a
-            commercial order or collect payment.
+            Simulation notice: submitting creates a simulated order record only
+            — no real purchase occurs and no payment is charged.
           </p>
           <button
             className="button button-lime checkout-submit"
@@ -376,7 +375,7 @@ export default function CheckoutForm({
             }
             type="submit"
           >
-            {isSubmitting ? "Creating demo confirmation…" : "Simulate demo order"}
+            {isSubmitting ? "Submitting order…" : "Place simulated order"}
             <span aria-hidden="true">↗</span>
           </button>
         </form>
@@ -385,7 +384,7 @@ export default function CheckoutForm({
           className="checkout-summary"
           aria-labelledby="checkout-summary-title"
         >
-          <p className="eyebrow">DEMO PRICES · NO AMOUNT DUE</p>
+          <p className="eyebrow">SUMMARY</p>
           <h2 id="checkout-summary-title">Order summary</h2>
           <ul className="checkout-summary-items">
             {cartProducts.map((product) => (
@@ -393,7 +392,7 @@ export default function CheckoutForm({
                 <span>
                   {product.name}
                   <small>
-                    EU {product.euSize} · {product.condition} · demo pair
+                    EU {product.euSize} · {product.condition}
                   </small>
                 </span>
                 <strong>{formatPriceVnd(product.priceVnd)}</strong>
@@ -401,10 +400,10 @@ export default function CheckoutForm({
             ))}
           </ul>
           <div className="checkout-summary-total">
-            <span>DEMO SUBTOTAL</span>
+            <span>TOTAL</span>
             <strong>{formatPriceVnd(demoSubtotal)}</strong>
           </div>
-          <p>Sample prices only. No shipping charge or payment is calculated.</p>
+          <p>No shipping fee or real payment is collected.</p>
         </aside>
       </div>
     </main>

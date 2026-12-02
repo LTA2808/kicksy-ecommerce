@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createSessionSupabaseClient } from "../../lib/supabase/server";
@@ -43,38 +44,106 @@ async function AdminDashboardContent() {
   }
 
   const [available, reserved, sold] = products;
+  if (
+    available.count === null ||
+    reserved.count === null ||
+    sold.count === null
+  ) {
+    return <AdminStatsError />;
+  }
+  const totalPairsCount = available.count + reserved.count + sold.count;
   return (
     <section className="admin-page" aria-labelledby="admin-dashboard-title">
       <div className="admin-page-heading">
-        <p className="eyebrow">PRIVATE ADMIN · DEMO DATA</p>
+        <p className="eyebrow">PRIVATE ADMIN · CATALOG &amp; ORDERS</p>
         <h1 id="admin-dashboard-title">Dashboard.</h1>
-        <p>Counts below come directly from Supabase; they are not sales claims.</p>
+        <p>Live product counts and simulated checkout order totals from Supabase.</p>
       </div>
+
       <div className="admin-stats-grid">
         <article className="admin-stat-card admin-stat-highlight">
-          <span>Demo orders</span>
+          <div className="admin-stat-head">
+            <span>Simulated orders</span>
+            <span className="admin-stat-badge admin-stat-badge-lime">ORDERS</span>
+          </div>
           <strong>{orders.count}</strong>
-          <small>Persisted educational orders</small>
+          <small>Recorded checkout submissions</small>
         </article>
-        <article className="admin-stat-card">
-          <span>Available pairs</span>
+
+        <article className="admin-stat-card admin-stat-available">
+          <div className="admin-stat-head">
+            <span>Available pairs</span>
+            <span className="admin-stat-badge admin-stat-badge-available">AVAILABLE</span>
+          </div>
           <strong>{available.count}</strong>
-          <small>Demo product records</small>
+          <small>Ready for selection</small>
         </article>
-        <article className="admin-stat-card">
-          <span>Reserved pairs</span>
+
+        <article className="admin-stat-card admin-stat-reserved">
+          <div className="admin-stat-head">
+            <span>Reserved pairs</span>
+            <span className="admin-stat-badge admin-stat-badge-reserved">RESERVED</span>
+          </div>
           <strong>{reserved.count}</strong>
-          <small>Held by demo order state</small>
+          <small>Held by active orders</small>
         </article>
-        <article className="admin-stat-card">
-          <span>Sold pairs</span>
+
+        <article className="admin-stat-card admin-stat-sold">
+          <div className="admin-stat-head">
+            <span>Sold pairs</span>
+            <span className="admin-stat-badge admin-stat-badge-sold">COMPLETED</span>
+          </div>
           <strong>{sold.count}</strong>
-          <small>Demo status only · no payment</small>
+          <small>Completed order state · no payment</small>
         </article>
       </div>
+
+      <section className="admin-quick-section" aria-labelledby="admin-quick-links-title">
+        <h2 className="admin-section-subtitle" id="admin-quick-links-title">
+          Quick navigation
+        </h2>
+        <div className="admin-quick-grid">
+          <Link className="admin-quick-card" href="/admin/products">
+            <span className="eyebrow">CATALOG · {totalPairsCount} PAIRS</span>
+            <strong>Manage products</strong>
+            <p>
+              Add sneakers, upload multi-photo galleries, edit specs or VND
+              prices, publish/unpublish, and update pair availability.
+            </p>
+            <span className="admin-quick-cta">
+              Open Products <span aria-hidden="true">↗</span>
+            </span>
+          </Link>
+
+          <Link className="admin-quick-card" href="/admin/orders">
+            <span className="eyebrow">OPERATIONS · {orders.count} RECORDS</span>
+            <strong>Review orders</strong>
+            <p>
+              Filter simulated orders by status, inspect delivery details on
+              demand, and apply allowed order transitions.
+            </p>
+            <span className="admin-quick-cta">
+              Open Orders <span aria-hidden="true">↗</span>
+            </span>
+          </Link>
+
+          <Link className="admin-quick-card admin-quick-card-subtle" href="/shop">
+            <span className="eyebrow">PUBLIC STOREFRONT</span>
+            <strong>View public shop</strong>
+            <p>
+              Check how published sneaker listings appear to visitors on the
+              storefront.
+            </p>
+            <span className="admin-quick-cta">
+              Open Storefront <span aria-hidden="true">↗</span>
+            </span>
+          </Link>
+        </div>
+      </section>
+
       <p className="admin-disclaimer">
-        KICKSY is a university demo. These records and statuses do not indicate
-        real stock, commercial orders, or payments.
+        Storefront checkout runs in simulation mode — no real payments are
+        processed and no commercial fulfillment takes place.
       </p>
     </section>
   );
@@ -84,17 +153,17 @@ function AdminDashboardLoading() {
   return (
     <section className="admin-page" aria-busy="true" aria-labelledby="admin-dashboard-title">
       <div className="admin-page-heading">
-        <p className="eyebrow">PRIVATE ADMIN · DEMO DATA</p>
+        <p className="eyebrow">PRIVATE ADMIN · CATALOG &amp; ORDERS</p>
         <h1 id="admin-dashboard-title">Dashboard.</h1>
         <p>Loading current counts from Supabase…</p>
       </div>
       <div className="admin-stats-grid">
-        {["Demo orders", "Available pairs", "Reserved pairs", "Sold pairs"].map(
+        {["Simulated orders", "Available pairs", "Reserved pairs", "Sold pairs"].map(
           (label) => (
             <article className="admin-stat-card" key={label}>
               <span>{label}</span>
-              <strong aria-hidden="true">—</strong>
-              <small>Loading live demo data</small>
+              <span aria-hidden="true" className="skeleton-block admin-skeleton-number" />
+              <small>Loading live catalog data</small>
             </article>
           ),
         )}

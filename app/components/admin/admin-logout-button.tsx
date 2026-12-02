@@ -3,7 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export default function AdminLogoutButton() {
+export default function AdminLogoutButton({
+  className = "",
+}: {
+  className?: string;
+}) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -27,8 +31,9 @@ export default function AdminLogoutButton() {
   }
 
   return (
-    <div className="admin-logout-wrap">
+    <div className={`admin-logout-wrap ${className}`.trim()}>
       <button
+        aria-busy={isSigningOut}
         className="admin-logout-button"
         disabled={isSigningOut}
         onClick={signOut}

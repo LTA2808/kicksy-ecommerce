@@ -53,7 +53,7 @@ export default function ContactDemoForm() {
     }
 
     setStatus(
-      "Demo validation passed. This message was not sent or saved; no contact backend is connected.",
+      "Validation passed. No mail server is connected, so this message was not sent or saved.",
     );
     event.currentTarget.reset();
   }
@@ -65,8 +65,8 @@ export default function ContactDemoForm() {
   return (
     <form className="contact-form" noValidate onSubmit={handleSubmit}>
       <p className="contact-demo-notice">
-        Validation-only demo. Do not enter real personal information. Nothing
-        is transmitted or stored.
+        Client-side preview only — messages are validated in your browser and
+        are not sent or stored.
       </p>
       {status ? (
         <p className="contact-status" role="status" aria-live="polite">
@@ -81,7 +81,7 @@ export default function ContactDemoForm() {
 
       <div className="contact-form-grid">
         <div className="contact-field">
-          <label htmlFor="contact-name">Name</label>
+          <label htmlFor="contact-name">Name *</label>
           <input
             autoComplete="name"
             aria-describedby={describedBy("name", "contact-name-hint")}
@@ -91,7 +91,7 @@ export default function ContactDemoForm() {
             name="name"
             required
           />
-          <small id="contact-name-hint">Project test content only.</small>
+          <small id="contact-name-hint">Full name or alias.</small>
           {errors.name ? (
             <small className="contact-field-error" id="contact-name-hint-error">
               {errors.name}
@@ -100,7 +100,7 @@ export default function ContactDemoForm() {
         </div>
 
         <div className="contact-field">
-          <label htmlFor="contact-email">Email</label>
+          <label htmlFor="contact-email">Email *</label>
           <input
             autoComplete="email"
             aria-describedby={describedBy("email", "contact-email-hint")}
@@ -111,7 +111,7 @@ export default function ContactDemoForm() {
             required
             type="email"
           />
-          <small id="contact-email-hint">Not sent or retained by this demo.</small>
+          <small id="contact-email-hint">Validated locally; not transmitted.</small>
           {errors.email ? (
             <small className="contact-field-error" id="contact-email-hint-error">
               {errors.email}
@@ -120,7 +120,7 @@ export default function ContactDemoForm() {
         </div>
 
         <div className="contact-field contact-field-wide">
-          <label htmlFor="contact-topic">Topic</label>
+          <label htmlFor="contact-topic">Topic *</label>
           <input
             aria-describedby={describedBy("topic", "contact-topic-hint")}
             aria-invalid={Boolean(errors.topic)}
@@ -129,7 +129,7 @@ export default function ContactDemoForm() {
             name="topic"
             required
           />
-          <small id="contact-topic-hint">For example: project feedback.</small>
+          <small id="contact-topic-hint">For example: sizing question or feedback.</small>
           {errors.topic ? (
             <small className="contact-field-error" id="contact-topic-hint-error">
               {errors.topic}
@@ -138,7 +138,7 @@ export default function ContactDemoForm() {
         </div>
 
         <div className="contact-field contact-field-wide">
-          <label htmlFor="contact-message">Message</label>
+          <label htmlFor="contact-message">Message *</label>
           <textarea
             aria-describedby={describedBy("message", "contact-message-hint")}
             aria-invalid={Boolean(errors.message)}
@@ -149,7 +149,7 @@ export default function ContactDemoForm() {
             rows={6}
           />
           <small id="contact-message-hint">
-            10–1,000 characters. Do not include real order or personal details.
+            10–1,000 characters. Avoid sharing sensitive personal details.
           </small>
           {errors.message ? (
             <small
@@ -163,7 +163,7 @@ export default function ContactDemoForm() {
       </div>
 
       <button className="button button-lime contact-submit" type="submit">
-        Check demo form <span aria-hidden="true">↗</span>
+        Validate message <span aria-hidden="true">↗</span>
       </button>
     </form>
   );

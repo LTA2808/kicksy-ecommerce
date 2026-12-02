@@ -5,9 +5,9 @@ import SiteHeader from "../components/site-header";
 import { getCatalogProducts } from "../lib/supabase/catalog";
 
 export const metadata: Metadata = {
-  title: "Demo cart — KICKSY.",
+  title: "Cart — KICKSY.",
   description:
-    "Review your client-side demo cart. No items are real stock or available for purchase.",
+    "Review your selected pre-owned sneakers before proceeding to checkout.",
 };
 
 export default async function CartPage() {

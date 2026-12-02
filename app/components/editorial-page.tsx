@@ -12,7 +12,7 @@ export default function EditorialPage({
   return (
     <>
       <SiteHeader />
-      <main className={`editorial-page ${className}`}>{children}</main>
+      <main className={`editorial-page ${className}`} id="main-content" tabIndex={-1}>{children}</main>
       <SiteFooter />
     </>
   );

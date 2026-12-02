@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import EditorialPage, { EditorialHero } from "../../components/editorial-page";
 
 export const metadata: Metadata = {
@@ -77,6 +78,14 @@ export default function ProposedReturnsPage() {
             </p>
           </section>
         </div>
+        <nav className="policy-cross-links" aria-label="Related project policies">
+          <Link className="editorial-link" href="/policies/privacy">
+            Privacy information <span aria-hidden="true">↗</span>
+          </Link>
+          <Link className="editorial-link" href="/faq">
+            Read project FAQ <span aria-hidden="true">↗</span>
+          </Link>
+        </nav>
       </article>
     </EditorialPage>
   );

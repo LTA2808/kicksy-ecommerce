@@ -1,16 +1,19 @@
 import Link from "next/link";
-import ProductCard from "./components/product-card";
+import { Suspense } from "react";
+import DemoSneakerImage from "./components/demo-sneaker-image";
+import FeaturedRotation, {
+  FeaturedRotationFallback,
+} from "./components/featured-rotation";
 import SectionHeading from "./components/section-heading";
 import SiteFooter from "./components/site-footer";
 import SiteHeader from "./components/site-header";
-import { demoProducts } from "./data/demo-products";
 
 const benefits = [
   {
     number: "01",
     title: "Good style, less spend",
     description:
-      "A secondhand-first mindset can make personal style feel more accessible.",
+      "Pre-owned pairs keep standout silhouettes accessible without full retail markups.",
     icon: "↗",
   },
   {
@@ -22,9 +25,9 @@ const benefits = [
   },
   {
     number: "03",
-    title: "A community-led idea",
+    title: "Transparent condition notes",
     description:
-      "A simple concept for students who want to pass on pairs and discover a new look.",
+      "Every pair lists its EU size and wear grade upfront so you know what to expect.",
     icon: "✳",
   },
 ];
@@ -32,21 +35,21 @@ const benefits = [
 const steps = [
   {
     number: "01",
-    title: "Find your next pair",
+    title: "Browse the rotation",
     description:
-      "Browse a considered edit of pre-loved sneakers. This demo uses sample products only.",
+      "Explore curated pre-owned sneakers filtered by brand, EU size, wear grade and price.",
   },
   {
     number: "02",
-    title: "Check the details",
+    title: "Check size & wear",
     description:
-      "In a real marketplace, the listing would help you review a pair before making a decision.",
+      "Compare condition grades and fit details across single-pair listings before adding to cart.",
   },
   {
     number: "03",
-    title: "Pass the good on",
+    title: "Give kicks another round",
     description:
-      "Give a well-loved pair a new chapter—or list a pair of your own in the future.",
+      "Complete the simulated order flow and keep circular sneaker style moving.",
   },
 ];
 
@@ -55,13 +58,13 @@ export default function Home() {
     <>
       <div className="announcement">
         <span className="announcement-dot" aria-hidden="true" />
-        A UNIVERSITY PROJECT IN CIRCULAR STYLE
-        <span className="announcement-side">STUDENT PROJECT · 2026</span>
+        CURATED PRE-LOVED SNEAKERS · GRADED BY CONDITION
+        <span className="announcement-side">KICKSY · SINGLE-PAIR EDIT</span>
       </div>
 
       <SiteHeader />
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow hero-eyebrow">
@@ -80,22 +83,25 @@ export default function Home() {
               give great sneakers another reason to go out.
             </p>
             <Link className="button button-lime" href="/shop">
-              Explore the edit
+              Shop sneakers
               <span aria-hidden="true">↗</span>
             </Link>
             <p className="hero-footnote">
-              Student-made concept · Sample products only
+              Curated secondhand rotation · EU sizing &amp; condition grades
             </p>
           </div>
 
           <div className="hero-visual">
             <div className="hero-orbit hero-orbit-one" aria-hidden="true" />
             <div className="hero-orbit hero-orbit-two" aria-hidden="true" />
-            <div
-              className="hero-shoe"
-              role="img"
-              aria-label="A white sneaker on a neutral background, illustrative demo image"
-            />
+            <div className="hero-shoe">
+              <DemoSneakerImage
+                alt="Featured pre-owned court sneaker profile"
+                fallbackLabel="PRE-LOVED EDIT"
+                priority
+                src="https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=1500&q=90"
+              />
+            </div>
             <div className="hero-sticker" aria-hidden="true">
               <span>PRE-LOVED</span>
               <strong>FRESH<br />ENERGY</strong>
@@ -123,27 +129,9 @@ export default function Home() {
         </div>
 
         <section className="featured section-shell" id="featured">
-          <div className="section-topline">
-            <SectionHeading
-              eyebrow="THE SAMPLE EDIT"
-              title="A fresh take on familiar favorites."
-              description="A few ideas to get you looking. Every product below is a fictional demo listing—not live inventory."
-            />
-            <span className="section-count">01 — 04 / DEMO</span>
-          </div>
-
-          <div className="product-grid">
-            {demoProducts.slice(0, 4).map((product) => (
-              <ProductCard key={product.number} product={product} />
-            ))}
-          </div>
-          <p className="image-disclaimer">
-            Demo prices, brand labels, sizes, condition notes and imagery are
-            fictional examples—not verified inventory or items for sale.
-          </p>
-          <Link className="featured-shop-link" href="/shop">
-            View all demo pairs <span aria-hidden="true">↗</span>
-          </Link>
+          <Suspense fallback={<FeaturedRotationFallback />}>
+            <FeaturedRotation />
+          </Suspense>
         </section>
 
         <section className="why-section" id="why-kicksy">
@@ -152,7 +140,7 @@ export default function Home() {
               <SectionHeading
                 eyebrow="WHY KICKSY?"
                 title="A little more life in every step."
-                description="We like the idea of a sneaker community that makes personal style feel more thoughtful, more open, and more you."
+                description="Built around a sneaker community that values circular style, clear condition notes and everyday wearability."
                 theme="dark"
               />
               <span className="why-hand-note">LESS NEW. MORE YOU. ↗</span>
@@ -172,8 +160,8 @@ export default function Home() {
               ))}
             </div>
             <p className="demo-note">
-              KICKSY is a university educational demo—not a live marketplace.
-              No inventory, seller checks, or purchases are active.
+              Note: KICKSY currently operates as an order-simulation storefront
+              with preview listings; live payments and shipping are disabled.
             </p>
           </div>
         </section>
@@ -181,9 +169,9 @@ export default function Home() {
         <section className="how-section section-shell" id="how-it-works">
           <div className="how-heading">
             <SectionHeading
-              eyebrow="THE IDEA, IN THREE STEPS"
-              title="Easy to get into. Good to pass on."
-              description="Here’s how a secondhand sneaker marketplace could work. Explore fictional listings and a non-payment checkout simulation—there are no live listings or real orders."
+              eyebrow="HOW IT WORKS"
+              title="Easy to browse. Clear to compare."
+              description="Discover pre-owned silhouettes one pair at a time, check sizing and condition details, and test the checkout flow."
             />
             <span className="how-doodle" aria-hidden="true">
               ✳

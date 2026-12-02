@@ -1,19 +1,19 @@
 import Link from "next/link";
 
 const exploreLinks = [
-  { label: "Shop demo pairs", href: "/shop" },
+  { label: "Shop sneakers", href: "/shop" },
   { label: "Why KICKSY", href: "/#why-kicksy" },
   { label: "How it works", href: "/#how-it-works" },
-  { label: "About the project", href: "/about" },
+  { label: "About", href: "/about" },
   { label: "Field Notes", href: "/blog" },
-  { label: "Campaign concept", href: "/campaign" },
+  { label: "Campaign", href: "/campaign" },
 ];
 
 const informationLinks = [
   { label: "FAQ", href: "/faq" },
-  { label: "Contact form demo", href: "/contact" },
-  { label: "Privacy information", href: "/policies/privacy" },
-  { label: "Proposed returns", href: "/policies/returns" },
+  { label: "Contact", href: "/contact" },
+  { label: "Privacy", href: "/policies/privacy" },
+  { label: "Returns policy", href: "/policies/returns" },
 ];
 
 export default function SiteFooter() {
@@ -25,13 +25,13 @@ export default function SiteFooter() {
             KICKSY<span>.</span>
           </Link>
           <p>Pre-loved kicks.<br />Fresh style.</p>
-          <span className="footer-project">A UNIVERSITY EDUCATIONAL DEMO</span>
+          <span className="footer-project">PRE-LOVED SNEAKER CURATION</span>
         </div>
         <div className="footer-note">
           <p className="footer-heading">GOOD THINGS GO AROUND.</p>
           <p>
-            A student project exploring a more considered way to discover
-            secondhand sneakers. Demo listings only—no real items are offered.
+            A curated pre-owned sneaker concept built around transparent wear
+            notes, EU sizing and circular streetwear rotation.
           </p>
         </div>
         <nav className="footer-nav" aria-label="Explore KICKSY">
@@ -42,8 +42,8 @@ export default function SiteFooter() {
             </Link>
           ))}
         </nav>
-        <nav className="footer-nav" aria-label="Project information">
-          <p className="footer-heading">PROJECT INFO</p>
+        <nav className="footer-nav" aria-label="Store information">
+          <p className="footer-heading">INFORMATION</p>
           {informationLinks.map((item) => (
             <Link href={item.href} key={item.href}>
               {item.label} <span aria-hidden="true">↗</span>
@@ -52,9 +52,9 @@ export default function SiteFooter() {
         </nav>
       </div>
       <div className="footer-bottom">
-        <span>© 2026 KICKSY · STUDENT PROJECT</span>
+        <span>© 2026 KICKSY</span>
         <a href="#top">BACK TO TOP ↑</a>
-        <span>MADE FOR THE NEXT GENERATION</span>
+        <span>SECOND LIFE · FIRST LOOK</span>
       </div>
     </footer>
   );
