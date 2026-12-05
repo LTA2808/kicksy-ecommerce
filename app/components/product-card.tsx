@@ -3,7 +3,13 @@ import { formatPriceVnd } from "../lib/format-price";
 import type { DemoProduct } from "../types/product";
 import DemoSneakerImage from "./demo-sneaker-image";
 
-export default function ProductCard({ product }: { product: DemoProduct }) {
+export default function ProductCard({
+  product,
+  priority = false,
+}: {
+  product: DemoProduct;
+  priority?: boolean;
+}) {
   const image = product.images[0];
   const isAvailable = product.status === "available";
   const topBadge =
@@ -34,6 +40,7 @@ export default function ProductCard({ product }: { product: DemoProduct }) {
           <DemoSneakerImage
             alt={image.alt}
             fallbackLabel={product.name}
+            priority={priority}
             src={image.src}
           />
           <span
@@ -44,6 +51,11 @@ export default function ProductCard({ product }: { product: DemoProduct }) {
             {topBadge}
           </span>
           <span className="product-number">{product.number}</span>
+          {product.images.length > 1 ? (
+            <span className="product-photo-count">
+              {product.images.length} photos
+            </span>
+          ) : null}
         </div>
         <div className="product-details">
           <div className="product-card-heading">

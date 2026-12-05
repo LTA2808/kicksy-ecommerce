@@ -28,6 +28,11 @@ type ActiveFilterChip = {
   label: string;
 };
 
+type FilterDraft = {
+  base: string;
+  value: string;
+};
+
 function buildShopUrl(next: ShopFilterState): string {
   const params = new URLSearchParams();
   if (next.q.trim()) params.set("q", next.q.trim());
@@ -94,16 +99,25 @@ export default function ShopBrowser({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [searchDraft, setSearchDraft] = useState<string | null>(null);
-  const [minPriceDraft, setMinPriceDraft] = useState<string | null>(null);
-  const [maxPriceDraft, setMaxPriceDraft] = useState<string | null>(null);
+  const [searchDraft, setSearchDraft] = useState<FilterDraft | null>(null);
+  const [minPriceDraft, setMinPriceDraft] = useState<FilterDraft | null>(null);
+  const [maxPriceDraft, setMaxPriceDraft] = useState<FilterDraft | null>(null);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const resultsAnchorRef = useRef<HTMLDivElement>(null);
   const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const searchInput = searchDraft ?? initialFilters.q;
-  const minPriceInput = minPriceDraft ?? initialFilters.minPrice;
-  const maxPriceInput = maxPriceDraft ?? initialFilters.maxPrice;
+  const searchInput =
+    searchDraft?.base === initialFilters.q
+      ? searchDraft.value
+      : initialFilters.q;
+  const minPriceInput =
+    minPriceDraft?.base === initialFilters.minPrice
+      ? minPriceDraft.value
+      : initialFilters.minPrice;
+  const maxPriceInput =
+    maxPriceDraft?.base === initialFilters.maxPrice
+      ? maxPriceDraft.value
+      : initialFilters.maxPrice;
 
   useEffect(() => {
     return () => {
@@ -127,6 +141,23 @@ export default function ShopBrowser({
     [router],
   );
 
+  function commitTextFilters(overrides?: {
+    q?: string;
+    minPrice?: string;
+    maxPrice?: string;
+  }) {
+    const nextQ = (overrides?.q ?? searchInput).trim();
+    const nextMin = (overrides?.minPrice ?? minPriceInput).trim();
+    const nextMax = (overrides?.maxPrice ?? maxPriceInput).trim();
+    navigateWithFilters({
+      ...initialFilters,
+      q: nextQ,
+      minPrice: nextMin,
+      maxPrice: nextMax,
+      page: 1,
+    });
+  }
+
   function scheduleTextFilterUpdate(overrides: {
     q?: string;
     minPrice?: string;
@@ -135,21 +166,8 @@ export default function ShopBrowser({
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
     }
-    const nextQ = (overrides.q ?? searchInput).trim();
-    const nextMin = (overrides.minPrice ?? minPriceInput).trim();
-    const nextMax = (overrides.maxPrice ?? maxPriceInput).trim();
-
     debounceTimerRef.current = setTimeout(() => {
-      setSearchDraft(null);
-      setMinPriceDraft(null);
-      setMaxPriceDraft(null);
-      navigateWithFilters({
-        ...initialFilters,
-        q: nextQ,
-        minPrice: nextMin,
-        maxPrice: nextMax,
-        page: 1,
-      });
+      commitTextFilters(overrides);
     }, 250);
   }
 
@@ -319,8 +337,14 @@ export default function ShopBrowser({
                 id="shop-search"
                 onChange={(event) => {
                   const next = event.target.value;
-                  setSearchDraft(next);
+                  setSearchDraft({ base: initialFilters.q, value: next });
                   scheduleTextFilterUpdate({ q: next });
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    commitTextFilters({ q: event.currentTarget.value });
+                  }
                 }}
                 placeholder="Search sneaker or brand"
                 type="search"
@@ -405,7 +429,10 @@ export default function ShopBrowser({
                 min="0"
                 onChange={(event) => {
                   const next = event.target.value;
-                  setMinPriceDraft(next);
+                  setMinPriceDraft({
+                    base: initialFilters.minPrice,
+                    value: next,
+                  });
                   scheduleTextFilterUpdate({ minPrice: next });
                 }}
                 placeholder="Min"
@@ -423,7 +450,10 @@ export default function ShopBrowser({
                 min="0"
                 onChange={(event) => {
                   const next = event.target.value;
-                  setMaxPriceDraft(next);
+                  setMaxPriceDraft({
+                    base: initialFilters.maxPrice,
+                    value: next,
+                  });
                   scheduleTextFilterUpdate({ maxPrice: next });
                 }}
                 placeholder="Max"
@@ -513,8 +543,12 @@ export default function ShopBrowser({
           ) : products.length > 0 ? (
             <>
               <div aria-busy={isPending} className="shop-grid">
-                {products.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                {products.map((product, index) => (
+                  <ProductCard
+                    key={product.id}
+                    priority={page === 1 && index < 3}
+                    product={product}
+                  />
                 ))}
               </div>
 

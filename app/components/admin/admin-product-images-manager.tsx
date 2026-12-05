@@ -52,12 +52,14 @@ export default function AdminProductImagesManager({
   onUploadPending,
   isBusy,
   isUploading,
+  uploadProgress,
 }: {
   items: ProductImageDraftItem[];
   onChange: (nextItems: ProductImageDraftItem[]) => void;
   onUploadPending: () => Promise<void>;
   isBusy: boolean;
   isUploading: boolean;
+  uploadProgress?: { completed: number; total: number } | null;
 }) {
   const [urlInput, setUrlInput] = useState("");
   const [localError, setLocalError] = useState("");
@@ -220,7 +222,9 @@ export default function AdminProductImagesManager({
               type="button"
             >
               {isUploading
-                ? "Uploading…"
+                ? uploadProgress
+                  ? `Uploading ${Math.min(uploadProgress.completed + 1, uploadProgress.total)} / ${uploadProgress.total}…`
+                  : "Uploading…"
                 : `Upload ${pendingCount} photo${pendingCount === 1 ? "" : "s"}`}
             </button>
           ) : null}

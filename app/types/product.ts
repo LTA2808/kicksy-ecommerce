@@ -30,3 +30,17 @@ export type DemoProduct = {
   images: DemoImage[];
   tone: "sand" | "rose" | "blue" | "green";
 };
+
+export type CartProductSummary = {
+  id: string;
+  slug: string;
+  name: string;
+  brand: string;
+  euSize: number;
+  condition: DemoCondition;
+  priceVnd: number;
+  status: ProductStatus;
+  demoCartEnabled: boolean;
+  tone: DemoProduct["tone"];
+  image: DemoImage;
+};

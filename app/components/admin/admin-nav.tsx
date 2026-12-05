@@ -13,6 +13,10 @@ const links = [
 
 export default function AdminNav() {
   const pathname = usePathname();
+  return <AdminNavForPath key={pathname} pathname={pathname} />;
+}
+
+function AdminNavForPath({ pathname }: { pathname: string }) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);

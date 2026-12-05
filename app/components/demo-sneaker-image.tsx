@@ -18,25 +18,27 @@ export default function DemoSneakerImage({
   fallbackLabel = "Product photo",
 }: DemoSneakerImageProps) {
   const imgRef = useRef<HTMLImageElement>(null);
-  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [loadedSrcs, setLoadedSrcs] = useState<Record<string, true>>({});
+  const [failedSrcs, setFailedSrcs] = useState<Record<string, true>>({});
 
   useEffect(() => {
     const img = imgRef.current;
-    if (!img) {
+    if (!img || !img.complete) {
       return;
     }
-    if (img.complete) {
-      if (img.naturalWidth > 0) {
-        setLoadedSrc(src);
-      } else {
-        setFailedSrc(src);
-      }
+    if (img.naturalWidth > 0) {
+      setLoadedSrcs((current) =>
+        current[src] ? current : { ...current, [src]: true },
+      );
+    } else {
+      setFailedSrcs((current) =>
+        current[src] ? current : { ...current, [src]: true },
+      );
     }
   }, [src]);
 
-  const isFailed = failedSrc === src;
-  const isLoaded = loadedSrc === src;
+  const isFailed = Boolean(failedSrcs[src]);
+  const isLoaded = priority || Boolean(loadedSrcs[src]);
 
   return (
     <div className={`demo-image-wrap ${isLoaded ? "is-loaded" : ""}`}>
@@ -55,11 +57,20 @@ export default function DemoSneakerImage({
         <img
           ref={imgRef}
           alt={alt}
-          className={`demo-image-el ${className}`.trim()}
+          className={`demo-image-el${priority ? " is-priority" : ""} ${className}`.trim()}
           decoding="async"
+          fetchPriority={priority ? "high" : undefined}
           loading={priority ? "eager" : "lazy"}
-          onError={() => setFailedSrc(src)}
-          onLoad={() => setLoadedSrc(src)}
+          onError={() =>
+            setFailedSrcs((current) =>
+              current[src] ? current : { ...current, [src]: true },
+            )
+          }
+          onLoad={() =>
+            setLoadedSrcs((current) =>
+              current[src] ? current : { ...current, [src]: true },
+            )
+          }
           src={src}
         />
       )}
