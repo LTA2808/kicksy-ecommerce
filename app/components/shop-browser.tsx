@@ -11,7 +11,6 @@ import type { CatalogSource } from "../types/catalog";
 import type { DemoCondition, DemoProduct } from "../types/product";
 import ProductCard from "./product-card";
 import SiteFooter from "./site-footer";
-import SiteHeader from "./site-header";
 
 const conditions: DemoCondition[] = ["Like New", "Good", "Fair"];
 
@@ -271,7 +270,6 @@ export default function ShopBrowser({
 
   return (
     <>
-      <SiteHeader />
       <main className="shop-page section-shell" id="main-content" tabIndex={-1}>
         <section className="shop-intro" aria-labelledby="shop-title">
           <div>
