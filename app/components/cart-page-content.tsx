@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { DemoProduct } from "../types/product";
+import type { CartProductSummary } from "../types/product";
 import type { CatalogSource } from "../types/catalog";
 import { formatPriceVnd } from "../lib/format-price";
 import { useDemoCart } from "./cart-provider";
@@ -13,7 +13,7 @@ export default function CartPageContent({
   catalogSource,
   notice,
 }: {
-  products: DemoProduct[];
+  products: CartProductSummary[];
   catalogSource: CatalogSource;
   notice?: string;
 }) {
@@ -106,7 +106,7 @@ export default function CartPageContent({
                   );
                 }
 
-                const image = product.images[0];
+                const image = product.image;
                 const unavailable = !product.demoCartEnabled;
                 return (
                   <li className="cart-item" key={product.id}>

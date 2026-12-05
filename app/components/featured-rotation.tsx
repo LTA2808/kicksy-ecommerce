@@ -61,8 +61,12 @@ export default async function FeaturedRotation() {
       {featuredProducts.length > 0 ? (
         <>
           <div className="product-grid">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {featuredProducts.map((product, index) => (
+              <ProductCard
+                key={product.id}
+                priority={index < 2}
+                product={product}
+              />
             ))}
           </div>
           <Link className="featured-shop-link" href="/shop">

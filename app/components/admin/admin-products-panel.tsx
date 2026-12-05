@@ -269,6 +269,10 @@ export default function AdminProductsPanel() {
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [draft, setDraft] = useState<ProductDraft>(initialDraft);
   const [isUploadingImages, setIsUploadingImages] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{
+    completed: number;
+    total: number;
+  } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [busyProductId, setBusyProductId] = useState<string | null>(null);
   const [statusSelections, setStatusSelections] = useState<
@@ -414,6 +418,7 @@ export default function AdminProductsPanel() {
     }
 
     setIsUploadingImages(true);
+    setUploadProgress({ completed: 0, total: pendingEntries.length });
     try {
       const prepareResponse = await fetch("/api/admin/product-images", {
         method: "POST",
@@ -523,6 +528,7 @@ export default function AdminProductsPanel() {
           url: target.publicUrl,
         };
         uploadedCount += 1;
+        setUploadProgress({ completed: uploadedCount, total: pendingEntries.length });
       }
 
       setDraft((current) => ({ ...current, imageItems: resolved }));
@@ -532,6 +538,7 @@ export default function AdminProductsPanel() {
       return null;
     } finally {
       setIsUploadingImages(false);
+      setUploadProgress(null);
     }
   }
 
@@ -943,6 +950,7 @@ export default function AdminProductsPanel() {
                 items={draft.imageItems}
                 onChange={(nextItems) => updateDraft("imageItems", nextItems)}
                 onUploadPending={handleManualUploadPending}
+                uploadProgress={uploadProgress}
               />
             </div>
           </div>
@@ -954,7 +962,9 @@ export default function AdminProductsPanel() {
               type="submit"
             >
               {isUploadingImages
-                ? "Uploading photos…"
+                ? uploadProgress
+                  ? `Uploading ${Math.min(uploadProgress.completed + 1, uploadProgress.total)} / ${uploadProgress.total}…`
+                  : "Uploading photos…"
                 : isSaving
                   ? "Saving…"
                   : "Save product"}

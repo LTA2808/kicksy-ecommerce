@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import type { DemoProduct } from "../types/product";
+import { useRef, useState } from "react";
+import type { CartProductSummary } from "../types/product";
 import type { CatalogSource } from "../types/catalog";
 import { formatPriceVnd } from "../lib/format-price";
 import { useDemoCart } from "./cart-provider";
@@ -49,7 +49,7 @@ export default function CheckoutForm({
   catalogSource,
   notice,
 }: {
-  products: DemoProduct[];
+  products: CartProductSummary[];
   catalogSource: CatalogSource;
   notice?: string;
 }) {
@@ -65,6 +65,7 @@ export default function CheckoutForm({
   const [errors, setErrors] = useState<CheckoutErrors>({});
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const productsById = new Map(products.map((product) => [product.id, product]));
   const cartProducts = productIds.flatMap((id) => {
     const product = productsById.get(id);
@@ -87,6 +88,10 @@ export default function CheckoutForm({
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) {
+      return;
+    }
+
     const nextErrors = validate(values);
     setErrors(nextErrors);
 
@@ -107,6 +112,7 @@ export default function CheckoutForm({
       return;
     }
 
+    submittingRef.current = true;
     setIsSubmitting(true);
     setSubmitError("");
     try {
@@ -159,6 +165,7 @@ export default function CheckoutForm({
         "The demo order service could not be reached. Your cart has been kept; please try again.",
       );
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   }

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import CheckoutForm from "../components/checkout-form";
 import SiteFooter from "../components/site-footer";
 import SiteHeader from "../components/site-header";
-import { getCatalogProducts } from "../lib/supabase/catalog";
+import { getCartCatalogProducts } from "../lib/supabase/catalog";
 
 export const metadata: Metadata = {
   title: "Checkout — KICKSY.",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CheckoutPage() {
-  const catalog = await getCatalogProducts();
+  const catalog = await getCartCatalogProducts();
   return (
     <>
       <SiteHeader />

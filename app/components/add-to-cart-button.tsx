@@ -19,35 +19,62 @@ export default function AddToCartButton({
   productId: string;
   demoCartEnabled: boolean;
 }) {
-  const { addToCart, isHydrated } = useDemoCart();
+  const { addToCart, isHydrated, productIds } = useDemoCart();
   const [feedback, setFeedback] = useState<Feedback>(null);
+
+  const alreadyInCart = isHydrated && productIds.includes(productId);
+  const justAdded = feedback === "added" && alreadyInCart;
 
   function handleAdd() {
     const result = addToCart(productId, demoCartEnabled);
-    setFeedback(
-      result === "not-ready" ? null : result,
-    );
+    setFeedback(result === "not-ready" ? null : result);
   }
 
   return (
     <div className="demo-cart-action">
-      <button
-        className="button button-lime demo-cart-button"
-        disabled={!isHydrated || !demoCartEnabled}
-        onClick={handleAdd}
-        type="button"
-      >
-        Add to cart <span aria-hidden="true">+</span>
-      </button>
+      <div className="demo-cart-action-row">
+        <button
+          className={`button ${
+            alreadyInCart ? "button-added" : "button-lime"
+          } demo-cart-button`}
+          disabled={!isHydrated || !demoCartEnabled}
+          onClick={handleAdd}
+          type="button"
+        >
+          {justAdded ? (
+            <>
+              Added to cart <span aria-hidden="true">✓</span>
+            </>
+          ) : alreadyInCart ? (
+            <>
+              In your cart <span aria-hidden="true">✓</span>
+            </>
+          ) : (
+            <>
+              Add to cart <span aria-hidden="true">+</span>
+            </>
+          )}
+        </button>
+
+        {alreadyInCart ? (
+          <Link className="demo-cart-view-link" href="/cart">
+            View cart <span aria-hidden="true">↗</span>
+          </Link>
+        ) : null}
+      </div>
+
       {!demoCartEnabled ? (
         <p className="cart-action-feedback" role="status">
           This pair is currently unavailable.
         </p>
       ) : null}
+
       {feedback ? (
         <p className="cart-action-feedback" aria-live="polite" role="status">
           {feedback === "added" ? (
-            "Added to your cart."
+            <>
+              Added to your cart. <Link href="/cart">Proceed to cart</Link>
+            </>
           ) : feedback === "already-added" ? (
             <>
               This single-pair listing is already in your cart.{" "}

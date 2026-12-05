@@ -26,12 +26,27 @@ function isRouteActive(pathname: string, href: string): boolean {
 
 export default function SiteHeader() {
   const pathname = usePathname();
+  return <SiteHeaderForPath key={pathname} pathname={pathname} />;
+}
+
+function SiteHeaderForPath({ pathname }: { pathname: string }) {
   const { itemCount, isHydrated } = useDemoCart();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLDivElement>(null);
   const wasDrawerOpen = useRef(false);
+
+  useEffect(() => {
+    function handleScroll() {
+      const next = window.scrollY > 12;
+      setIsScrolled((current) => (current === next ? current : next));
+    }
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   useEffect(() => {
     if (!isDrawerOpen) {
@@ -88,7 +103,7 @@ export default function SiteHeader() {
     : "Cart";
 
   return (
-    <header className="site-header">
+    <header className={`site-header${isScrolled ? " is-scrolled" : ""}`}>
       <div className="header-inner">
         <Link className="wordmark" href="/" aria-label="KICKSY home">
           KICKSY<span>.</span>

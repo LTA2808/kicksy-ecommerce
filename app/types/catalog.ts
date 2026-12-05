@@ -1,4 +1,4 @@
-import type { DemoProduct } from "./product";
+import type { CartProductSummary, DemoProduct } from "./product";
 
 export type CatalogSource =
   | "supabase"
@@ -7,6 +7,12 @@ export type CatalogSource =
 
 export type CatalogResult = {
   products: DemoProduct[];
+  source: CatalogSource;
+  notice?: string;
+};
+
+export type CartCatalogResult = {
+  products: CartProductSummary[];
   source: CatalogSource;
   notice?: string;
 };
