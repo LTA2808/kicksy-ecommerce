@@ -44,6 +44,33 @@ The application does not execute migrations automatically. Apply these files man
 
 If the migration has not been applied or the server-only key is absent, public catalog loading may use the labeled development fallback, but order submission will not succeed. No SQL has been run automatically by the application.
 
+## Customer authentication configuration
+
+Customer accounts use Supabase Auth only; this feature does not add or change
+database tables, RLS policies, Storage policies, or existing orders. The account
+page displays the email of the authenticated Supabase user. Guest orders remain
+separate and are never associated with an account by matching email addresses.
+
+For the approved non-production demo project:
+
+1. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SITE_URL` to the
+   local origin (`http://localhost:3000`). Configure a production origin only
+   with separate approval.
+2. In **Authentication** → **URL Configuration**, set the matching **Site URL**
+   and add `http://localhost:3000/auth/callback` to the test project's redirect
+   allow list.
+3. In **Authentication** → **Providers** → **Email**, disable email
+   confirmations for `kicksy-auth-test` so sign-up returns a session and the
+   customer can access `/account` immediately. This is a manual test-project
+   setting; the app never changes Supabase Auth configuration. Do not apply it
+   to Production without separate approval.
+4. Password recovery remains email-based and is intentionally not linked from
+   the demo login or account pages. If recovery is needed, configure its
+   callback URL and email template for the non-production project.
+5. Keep `.env.local` private and restart `npm run dev` after changing local
+   settings. No Supabase migration is required for the current Auth-only
+   account page.
+
 ## Thiết lập admin thủ công
 
 Admin dùng Supabase Auth email/password và bảng `public.admin_users`; ứng dụng

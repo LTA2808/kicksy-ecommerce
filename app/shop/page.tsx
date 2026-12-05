@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import LoadingState from "../components/loading-state";
+import SiteHeader from "../components/site-header";
 import ShopBrowser from "../components/shop-browser";
 import { parseShopSearchParams } from "../lib/catalog-pagination";
 import { getPaginatedCatalogProducts } from "../lib/supabase/catalog";
@@ -39,8 +40,11 @@ async function ShopCatalogLoader({
 
 export default function ShopPage({ searchParams }: PageProps<"/shop">) {
   return (
-    <Suspense fallback={<LoadingState label="Loading sneakers…" variant="shop" />}>
-      <ShopCatalogLoader searchParams={searchParams} />
-    </Suspense>
+    <>
+      <SiteHeader />
+      <Suspense fallback={<LoadingState label="Loading sneakers…" variant="shop" />}>
+        <ShopCatalogLoader searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }
